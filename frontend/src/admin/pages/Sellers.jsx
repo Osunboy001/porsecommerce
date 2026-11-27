@@ -3,7 +3,7 @@ import { CheckCircle2, Pencil, Plus, Search, Store, XCircle } from 'lucide-react
 import { adminFetch, formatDate, formatMoney } from '../lib/api'
 import { Badge, Button, Card, DataTable, Field, Modal, Toast, inputClass, statusTone } from '../components/ui'
 
-const emptyForm = { name: '', ownerName: '', email: '', phone: '', commissionRate: '5', status: 'PENDING' }
+const emptyForm = { name: '', ownerName: '', email: '', phone: '', password: '', commissionRate: '5', status: 'PENDING' }
 
 export default function Sellers() {
   const [sellers, setSellers] = useState([])
@@ -45,7 +45,9 @@ export default function Sellers() {
     event.preventDefault()
     setBusy(true)
     try {
-      await adminFetch('/sellers', { method: 'POST', body: { ...form, commissionRate: Number(form.commissionRate) } })
+      const payload = { ...form, commissionRate: Number(form.commissionRate) }
+      if (!payload.password) delete payload.password
+      await adminFetch('/sellers', { method: 'POST', body: payload })
       setForm(null)
       setToast('Seller added')
       await load()
@@ -146,6 +148,7 @@ export default function Sellers() {
               <Field label="Email"><input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className={inputClass} /></Field>
               <Field label="Phone"><input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className={inputClass} /></Field>
             </div>
+            <Field label="Initial password (optional)" hint="Leave blank if the seller will register themselves"><input type="password" minLength={8} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="At least 8 characters" autoComplete="new-password" className={inputClass} /></Field>
             <Field label="Commission rate (%)"><input type="number" min="0" max="100" value={form.commissionRate} onChange={(event) => setForm({ ...form, commissionRate: event.target.value })} className={inputClass} /></Field>
             <div className="flex justify-end gap-2 border-t border-black/5 pt-4">
               <Button type="button" variant="secondary" onClick={() => setForm(null)}>Cancel</Button>

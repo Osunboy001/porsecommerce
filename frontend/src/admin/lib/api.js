@@ -30,6 +30,13 @@ export async function adminFetch(path, { method = 'GET', body, signal } = {}) {
   return data
 }
 
+export function discountPercent(product) {
+  const original = Number(product.compareAtPrice)
+  const current = Number(product.price)
+  if (!original || !current || original <= current) return 0
+  return Math.round(((original - current) / original) * 100)
+}
+
 export function formatMoney(value) {
   return new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value ?? 0)
 }

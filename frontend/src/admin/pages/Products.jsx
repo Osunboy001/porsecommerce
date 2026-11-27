@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Pencil, Plus, Search, Trash2, XCircle } from 'lucide-react'
-import { adminFetch, formatDate, formatMoney } from '../lib/api'
+import ImageDropzone from '../../components/ImageDropzone'
+import { adminFetch, discountPercent, formatDate, formatMoney, getToken } from '../lib/api'
 import { Badge, Button, Card, DataTable, Field, Modal, Toast, inputClass, statusTone } from '../components/ui'
 
 const emptyForm = {
-  name: '', sku: '', shortDescription: '', description: '', price: '', stock: '10',
-  categoryId: '', sellerId: '', image: '', badge: '', featured: false, status: 'PENDING',
+  name: '', sku: '', shortDescription: '', description: '', price: '', compareAtPrice: '', stock: '10',
+  categoryId: '', sellerId: '', images: [], badge: '', featured: false, status: 'PENDING',
 }
 
 export default function Products() {
@@ -55,7 +56,7 @@ export default function Products() {
 
   function openCreate() {
     setEditingId(null)
-    setForm({ ...emptyForm })
+    setForm({ ...emptyForm, images: [] })
   }
 
   function openEdit(product) {
@@ -66,10 +67,11 @@ export default function Products() {
       shortDescription: product.shortDescription,
       description: product.description,
       price: String(product.price),
+      compareAtPrice: product.compareAtPrice ? String(product.compareAtPrice) : '',
       stock: String(product.stock),
       categoryId: product.categoryId ?? '',
       sellerId: product.sellerId ?? '',
-      image: product.images[0] ?? '',
+      images: product.images ?? [],
       badge: product.badge ?? '',
       featured: product.featured,
       status: product.status,
@@ -85,7 +87,7 @@ export default function Products() {
         ...form,
         categoryId: form.categoryId || undefined,
         sellerId: form.sellerId || undefined,
-        compareAtPrice: undefined,
+        compareAtPrice: form.compareAtPrice === '' ? null : form.compareAtPrice,
       }
       if (editingId) await adminFetch(`/products/${editingId}`, { method: 'PATCH', body: payload })
       else await adminFetch('/products', { method: 'POST', body: payload })
@@ -135,7 +137,13 @@ export default function Products() {
       ),
     },
     { key: 'category', label: 'Category / Seller', render: (product) => <div><p className="text-ink">{product.category.name || 'Uncategorised'}</p><p className="mt-0.5 text-[11px] text-muted">{product.seller?.name ?? 'No seller'}</p></div> },
-    { key: 'price', label: 'Price', render: (product) => <span className="font-semibold text-ink">{formatMoney(product.price)}</span> },
+    { key: 'price', label: 'Price', render: (product) => (
+      <div className="flex flex-col">
+        <span className="font-semibold text-ink">{formatMoney(product.price)}</span>
+        {product.compareAtPrice && <span className="text-[11px] text-muted line-through">{formatMoney(product.compareAtPrice)}</span>}
+        {discountPercent(product) > 0 && <span className="text-[11px] font-bold text-rose-600">-{discountPercent(product)}%</span>}
+      </div>
+    ) },
     { key: 'stock', label: 'Stock', render: (product) => <span className={product.stock <= 5 ? 'font-semibold text-rose-600' : 'text-ink'}>{product.stock}</span> },
     { key: 'status', label: 'Status', render: (product) => <Badge tone={statusTone(product.status)}>{product.status}</Badge> },
     {
@@ -202,7 +210,8 @@ export default function Products() {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Product name"><input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className={inputClass} /></Field>
               <Field label="SKU"><input value={form.sku} onChange={(event) => setForm({ ...form, sku: event.target.value })} className={inputClass} /></Field>
-              <Field label="Price (USD)"><input required type="number" min="0" step="0.01" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className={inputClass} /></Field>
+              <Field label="New price (USD)" hint="The price buyers pay"><input required type="number" min="0.01" step="0.01" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className={inputClass} /></Field>
+              <Field label="Old price (USD)" hint="Optional — crossed out on the storefront"><input type="number" min="0.01" step="0.01" value={form.compareAtPrice} onChange={(event) => setForm({ ...form, compareAtPrice: event.target.value })} placeholder="e.g. 79.99" className={inputClass} /></Field>
               <Field label="Stock"><input required type="number" min="0" value={form.stock} onChange={(event) => setForm({ ...form, stock: event.target.value })} className={inputClass} /></Field>
               <Field label="Category">
                 <select value={form.categoryId} onChange={(event) => setForm({ ...form, categoryId: event.target.value })} className={inputClass}>
@@ -216,7 +225,15 @@ export default function Products() {
                   {sellers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
               </Field>
-              <Field label="Image URL" className="sm:col-span-2"><input value={form.image} onChange={(event) => setForm({ ...form, image: event.target.value })} placeholder="/products/aurora-lamp.svg" className={inputClass} /></Field>
+              <div className="sm:col-span-2">
+                <ImageDropzone
+                  value={form.images}
+                  onChange={(urls) => setForm((current) => ({ ...current, images: urls }))}
+                  uploadUrl="/api/admin/uploads"
+                  token={getToken()}
+                  hint="The first image is used on product cards."
+                />
+              </div>
               <Field label="Short description" className="sm:col-span-2"><input value={form.shortDescription} onChange={(event) => setForm({ ...form, shortDescription: event.target.value })} className={inputClass} /></Field>
               <Field label="Description" className="sm:col-span-2"><textarea rows="3" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className={inputClass} /></Field>
               <Field label="Badge"><input value={form.badge} onChange={(event) => setForm({ ...form, badge: event.target.value })} placeholder="New, Bestseller…" className={inputClass} /></Field>
