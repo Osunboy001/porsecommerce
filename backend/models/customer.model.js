@@ -9,13 +9,19 @@ function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-function serialize(customer, stats = {}) {
+export function serializeCustomer(customer, stats = {}) {
   if (!customer) return null
   return {
     id: customer._id.toHexString(),
     name: customer.name,
+    firstName: customer.firstName ?? '',
+    lastName: customer.lastName ?? '',
     email: customer.email,
     phone: customer.phone ?? '',
+    address: customer.address ?? '',
+    city: customer.city ?? '',
+    state: customer.state ?? '',
+    country: customer.country ?? '',
     status: customer.status ?? 'ACTIVE',
     orderCount: stats.orderCount ?? 0,
     totalSpent: (stats.totalCents ?? 0) / 100,
@@ -36,6 +42,11 @@ async function getOrderStats(db) {
   return stats
 }
 
+async function customersCol() {
+  const db = await getDb()
+  return db.collection('customers')
+}
+
 export async function listCustomers({ search, status } = {}) {
   const db = await getDb()
   const filter = {}
@@ -48,7 +59,7 @@ export async function listCustomers({ search, status } = {}) {
     db.collection('customers').find(filter).sort({ createdAt: -1 }).toArray(),
     getOrderStats(db),
   ])
-  return customers.map((customer) => serialize(customer, stats.get(customer._id.toHexString())))
+  return customers.map((customer) => serializeCustomer(customer, stats.get(customer._id.toHexString())))
 }
 
 export async function findCustomerById(id) {
@@ -58,26 +69,115 @@ export async function findCustomerById(id) {
     db.collection('customers').findOne({ _id: new ObjectId(id) }),
     getOrderStats(db),
   ])
-  return serialize(customer, stats.get(id))
+  return serializeCustomer(customer, stats.get(id))
 }
 
-export async function listCustomerOrders(id) {
+export async function findCustomerAuthById(id) {
+  if (!ObjectId.isValid(id)) return null
+  const collection = await customersCol()
+  const customer = await collection.findOne({ _id: new ObjectId(id) })
+  return serializeCustomer(customer)
+}
+
+export async function findCustomerByEmail(email) {
+  if (typeof email !== 'string') return null
+  const collection = await customersCol()
+  return collection.findOne({ email: email.trim().toLowerCase() })
+}
+
+export async function createCustomer(data) {
+  const collection = await customersCol()
+  const now = new Date()
+  const doc = {
+    name: data.name,
+    firstName: data.firstName ?? '',
+    lastName: data.lastName ?? '',
+    email: data.email.trim().toLowerCase(),
+    phone: data.phone ?? '',
+    address: data.address ?? '',
+    city: data.city ?? '',
+    state: data.state ?? '',
+    country: data.country ?? '',
+    passwordHash: data.passwordHash,
+    status: 'ACTIVE',
+    createdAt: now,
+    updatedAt: now,
+  }
+  const result = await collection.insertOne(doc)
+  return serializeCustomer({ ...doc, _id: result.insertedId })
+}
+
+export async function verifyCustomerPassword(email, password, compare) {
+  if (typeof email !== 'string' || typeof password !== 'string') return null
+  const collection = await customersCol()
+  const customer = await collection.findOne({ email: email.trim().toLowerCase() })
+  if (!customer || customer.status !== 'ACTIVE' || !customer.passwordHash) return null
+  const matches = await compare(password, customer.passwordHash)
+  return matches ? serializeCustomer(customer) : null
+}
+
+export async function updateCustomer(id, updates) {
+  if (!ObjectId.isValid(id)) return null
+  const collection = await customersCol()
+  const set = { ...updates, updatedAt: new Date() }
+  await collection.updateOne({ _id: new ObjectId(id) }, { $set: set })
+  return findCustomerById(id)
+}
+
+export async function listCustomerOrders(id, { limit } = {}) {
   if (!ObjectId.isValid(id)) return []
   const db = await getDb()
-  const orders = await db.collection('orders').find({ customerId: new ObjectId(id) }).sort({ createdAt: -1 }).toArray()
+  const cursor = db.collection('orders').find({ customerId: new ObjectId(id) }).sort({ createdAt: -1 })
+  if (limit) cursor.limit(limit)
+  const orders = await cursor.toArray()
   return orders.map((order) => ({
     id: order._id.toHexString(),
     orderNumber: order.orderNumber ?? '',
     total: (order.totalCents ?? 0) / 100,
     status: order.status ?? 'PENDING',
     paymentStatus: order.paymentStatus ?? null,
+    itemCount: (order.items ?? []).reduce((sum, item) => sum + (item.quantity ?? 0), 0),
     createdAt: toIso(order.createdAt),
   }))
 }
 
-export async function updateCustomer(id, updates) {
+export async function getCustomerOverview(id) {
   if (!ObjectId.isValid(id)) return null
   const db = await getDb()
-  await db.collection('customers').updateOne({ _id: new ObjectId(id) }, { $set: { ...updates, updatedAt: new Date() } })
-  return findCustomerById(id)
+  const customerId = new ObjectId(id)
+  const [customer, orders, wishlistCount, notifications] = await Promise.all([
+    db.collection('customers').findOne({ _id: customerId }),
+    db.collection('orders').find({ customerId }).sort({ createdAt: -1 }).toArray(),
+    db.collection('wishlists').countDocuments({ customerId }),
+    db.collection('notifications').find({ customerId }).sort({ createdAt: -1 }).limit(5).toArray(),
+  ])
+  if (!customer) return null
+
+  const totalOrders = orders.length
+  const pendingOrders = orders.filter((o) => ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED'].includes(o.status)).length
+  const deliveredOrders = orders.filter((o) => o.status === 'DELIVERED').length
+  const recentOrders = orders.slice(0, 5).map((order) => ({
+    id: order._id.toHexString(),
+    orderNumber: order.orderNumber ?? '',
+    total: (order.totalCents ?? 0) / 100,
+    status: order.status ?? 'PENDING',
+    paymentStatus: order.paymentStatus ?? null,
+    itemCount: (order.items ?? []).reduce((sum, item) => sum + (item.quantity ?? 0), 0),
+    createdAt: toIso(order.createdAt),
+  }))
+  const recentNotifications = notifications.map((n) => ({
+    id: n._id.toHexString(),
+    title: n.title ?? '',
+    message: n.message ?? '',
+    type: n.type ?? 'general',
+    read: Boolean(n.read),
+    createdAt: toIso(n.createdAt),
+  }))
+
+  return {
+    customer: serializeCustomer(customer),
+    stats: { totalOrders, pendingOrders, deliveredOrders, wishlistCount },
+    recentOrders,
+    recentNotifications,
+  }
 }
