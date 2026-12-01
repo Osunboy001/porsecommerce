@@ -3,6 +3,7 @@ import healthRouter from './health.router.js'
 import categoryRouter from './category.router.js'
 import productRouter from './product.router.js'
 import adminRouter from './admin/index.js'
+import customerRouter from './customer.router.js'
 
 const router = Router()
 
@@ -10,5 +11,6 @@ router.use('/health', healthRouter)
 router.use('/categories', categoryRouter)
 router.use('/products', productRouter)
 router.use('/admin', adminRouter)
+router.use('/customers', customerRouter)
 
 export default router
