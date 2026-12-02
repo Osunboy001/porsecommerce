@@ -17,6 +17,7 @@ export async function requireAuth(req, _res, next) {
     if (scheme !== 'Bearer' || !token || !env.jwtSecret) throw httpError(401, 'Authentication required')
 
     const payload = jwt.verify(token, env.jwtSecret)
+    if (payload.type === 'seller') throw httpError(401, 'Authentication required')
     const admin = await findAdminById(payload.sub)
     if (!admin || admin.status !== 'ACTIVE') throw httpError(401, 'Authentication required')
 

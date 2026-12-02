@@ -24,6 +24,19 @@ function serialize(seller, stats = {}) {
   }
 }
 
+function serializePublicSeller(seller) {
+  if (!seller) return null
+  return {
+    id: seller._id.toHexString(),
+    name: seller.name,
+    slug: seller.slug,
+    ownerName: seller.ownerName ?? '',
+    rating: seller.rating ?? 0,
+    status: seller.status ?? 'PENDING',
+    createdAt: toIso(seller.createdAt),
+  }
+}
+
 async function getStats(db) {
   const [products, orders] = await Promise.all([
     db.collection('products').find({}, { projection: { sellerId: 1 } }).toArray(),
@@ -44,6 +57,33 @@ async function getStats(db) {
     stats.set(key, entry)
   }
   return stats
+}
+
+export async function findSellerByEmail(email) {
+  if (typeof email !== 'string') return null
+  const db = await getDb()
+  return serialize(await db.collection('sellers').findOne({ email: email.trim().toLowerCase() }))
+}
+
+export async function findSellerBySlug(slug) {
+  if (typeof slug !== 'string') return null
+  const db = await getDb()
+  return db.collection('sellers').findOne({ slug })
+}
+
+export async function findPublicSellerBySlug(slug) {
+  if (typeof slug !== 'string') return null
+  const db = await getDb()
+  return serializePublicSeller(await db.collection('sellers').findOne({ slug }))
+}
+
+export async function verifySellerPassword(email, password, compare) {
+  if (typeof email !== 'string' || typeof password !== 'string') return null
+  const db = await getDb()
+  const seller = await db.collection('sellers').findOne({ email: email.trim().toLowerCase() })
+  if (!seller || seller.status === 'REJECTED' || !seller.passwordHash) return null
+  const matches = await compare(password, seller.passwordHash)
+  return matches ? serialize(seller) : null
 }
 
 export async function listSellers() {
@@ -71,8 +111,9 @@ export async function createSeller(data) {
     name: data.name,
     slug: data.slug,
     ownerName: data.ownerName ?? '',
-    email: data.email ?? '',
+    email: data.email ? data.email.trim().toLowerCase() : '',
     phone: data.phone ?? '',
+    passwordHash: data.passwordHash ?? null,
     status: data.status ?? 'PENDING',
     commissionRate: data.commissionRate ?? 0,
     rating: data.rating ?? 0,

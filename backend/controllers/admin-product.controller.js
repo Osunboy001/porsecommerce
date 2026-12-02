@@ -8,7 +8,7 @@ import {
   updateProduct,
 } from '../models/product.model.js'
 import { logActivity } from '../models/activity.model.js'
-import { parse } from '../lib/validate.js'
+import { parse, nullablePrice } from '../lib/validate.js'
 import { httpError } from '../lib/http-error.js'
 
 const statuses = ['PENDING', 'ACTIVE', 'REJECTED', 'ARCHIVED']
@@ -21,10 +21,12 @@ const createSchema = z.object({
   shortDescription: z.string().max(300).optional(),
   description: z.string().optional(),
   price: z.coerce.number().positive(),
+  compareAtPrice: nullablePrice,
   stock: z.coerce.number().int().min(0).default(0),
   categoryId: z.string().optional(),
   sellerId: z.string().optional(),
   image: z.string().optional(),
+  images: z.array(z.string().min(1).max(500)).max(10).optional(),
   badge: z.string().max(40).optional(),
   featured: z.boolean().optional(),
   status: statusSchema.default('PENDING'),

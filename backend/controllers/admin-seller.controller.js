@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import { z } from 'zod'
 import { createSeller, findSellerById, listSellers, updateSeller } from '../models/seller.model.js'
 import { logActivity } from '../models/activity.model.js'
@@ -11,6 +12,7 @@ const createSchema = z.object({
   email: z.string().email().optional(),
   phone: z.string().max(40).optional(),
   commissionRate: z.coerce.number().min(0).max(100).optional(),
+  password: z.string().min(8).max(128).optional(),
   status: z.enum(['PENDING', 'ACTIVE', 'SUSPENDED', 'REJECTED']).default('PENDING'),
 })
 
@@ -48,7 +50,9 @@ export const getOne = handle(async (req, res) => {
 
 export const create = handle(async (req, res) => {
   const data = parse(createSchema, req.body ?? {})
-  const seller = await createSeller({ ...data, slug: data.slug ? slugify(data.slug) : slugify(data.name) })
+  const { password, ...details } = data
+  const passwordHash = password ? await bcrypt.hash(password, 10) : null
+  const seller = await createSeller({ ...details, passwordHash, slug: data.slug ? slugify(data.slug) : slugify(data.name) })
   await logActivity({
     admin: req.admin,
     action: 'CREATE',

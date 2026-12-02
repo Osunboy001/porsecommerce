@@ -6,6 +6,7 @@ import * as products from '../../controllers/admin-product.controller.js'
 import * as categories from '../../controllers/admin-category.controller.js'
 import * as sellers from '../../controllers/admin-seller.controller.js'
 import * as customers from '../../controllers/admin-customer.controller.js'
+import { uploadImage } from '../../controllers/upload.controller.js'
 
 const router = Router()
 
@@ -14,6 +15,8 @@ router.get('/auth/me', requireAuth, auth.me)
 router.get('/auth/options', requireAuth, auth.roleOptions)
 
 router.use(requireAuth)
+
+router.post('/uploads', uploadImage)
 
 const productRouter = Router()
 productRouter.get('/', products.list)
