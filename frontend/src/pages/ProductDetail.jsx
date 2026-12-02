@@ -10,16 +10,11 @@ import {
   ShieldCheck,
   ShoppingBag,
   Star,
+  Store,
   Truck,
 } from 'lucide-react'
 import ProductGrid from '../components/ProductGrid'
-import { formatPrice } from '../lib/api'
-
-const views = [
-  { label: 'Full view', className: '' },
-  { label: 'Close-up', className: 'scale-[1.35]' },
-  { label: 'Texture', className: 'scale-[1.7] -rotate-3' },
-]
+import { discountPercent, formatPrice } from '../lib/api'
 
 const tabs = ['Details', 'Specifications', 'Reviews', 'Shipping & Returns']
 
@@ -41,6 +36,10 @@ export default function ProductDetail({ products, onAdd }) {
     )
   }
 
+  const off = discountPercent(product)
+  const hasOldPrice = Number(product.compareAtPrice) > Number(product.price)
+  const gallery = product.images?.length ? product.images : [product.image]
+  const active = Math.min(activeView, gallery.length - 1)
   const otherProducts = products.filter((item) => item.slug !== product.slug)
   const related = [
     ...otherProducts.filter((item) => item.categorySlug === product.categorySlug),
@@ -91,14 +90,29 @@ export default function ProductDetail({ products, onAdd }) {
             <span className="text-sm text-muted">· {product.reviewCount} reviews</span>
           </div>
 
-          <p className="mt-7 font-accent text-3xl font-bold tracking-tight text-ink">
-            {formatPrice(product.price)}
-          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <span className="font-accent text-3xl font-bold tracking-tight text-ink">{formatPrice(product.price)}</span>
+            {hasOldPrice && (
+              <span className="font-accent text-lg text-muted line-through">{formatPrice(product.compareAtPrice)}</span>
+            )}
+            {off > 0 && (
+              <span className="rounded-full bg-rose-600 px-2.5 py-1 text-xs font-bold text-white">-{off}% off</span>
+            )}
+          </div>
           <p className="mt-1 text-xs text-muted">Taxes calculated at checkout.</p>
 
           <p className="mt-6 max-w-md text-[15px] leading-relaxed text-muted">
             {product.shortDescription || product.description}
           </p>
+
+          {product.seller && (
+            <Link
+              to={`/stores/${product.seller.slug}`}
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white px-3.5 py-2 text-xs text-muted transition hover:border-purple-300 hover:text-purple-700"
+            >
+              <Store size={14} /> Sold by <span className="font-semibold text-ink">{product.seller.name}</span>
+            </Link>
+          )}
 
           <div className="my-8 h-px bg-black/[0.07]" />
 
@@ -156,28 +170,28 @@ export default function ProductDetail({ products, onAdd }) {
           <div className="relative overflow-hidden rounded-4xl bg-purple-50 shadow-soft">
             <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-ember-500/10 blur-3xl" />
             <img
-              key={product.slug}
-              src={product.image}
-              alt={product.name}
-              className={`relative aspect-square w-full object-cover transition-transform duration-700 ease-smooth ${views[activeView].className}`}
+              key={gallery[active]}
+              src={gallery[active]}
+              alt={`${product.name} — image ${active + 1}`}
+              className="relative aspect-square w-full object-cover"
             />
             <span className="absolute bottom-5 left-5 rounded-full bg-white/90 px-4 py-2 text-[11px] font-semibold text-ink backdrop-blur">
-              {views[activeView].label}
+              Image {active + 1} of {gallery.length}
             </span>
           </div>
 
-          <div className="mt-4 flex gap-3">
-            {views.map((view, index) => (
+          <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+            {gallery.map((src, index) => (
               <button
-                key={view.label}
+                key={`${src}-${index}`}
                 type="button"
                 onClick={() => setActiveView(index)}
-                aria-label={view.label}
-                className={`h-20 w-20 overflow-hidden rounded-2xl border-2 bg-purple-50 transition duration-300 sm:h-24 sm:w-24 ${
-                  activeView === index ? 'border-purple-500 shadow-lift' : 'border-transparent hover:border-purple-200'
+                aria-label={`View image ${index + 1}`}
+                className={`h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 bg-purple-50 transition duration-300 sm:h-24 sm:w-24 ${
+                  active === index ? 'border-purple-500 shadow-lift' : 'border-transparent hover:border-purple-200'
                 }`}
               >
-                <img src={product.image} alt="" className={`h-full w-full object-cover transition-transform duration-500 ${view.className}`} />
+                <img src={src} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
@@ -271,6 +285,11 @@ export default function ProductDetail({ products, onAdd }) {
                         </div>
                       </div>
                       <p className="mt-3 text-sm leading-relaxed text-muted">{review.body}</p>
+                      {review.images?.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {review.images.map((url, i) => <img key={`${url}-${i}`} src={url} alt="" className="h-16 w-16 rounded-lg object-cover border border-black/10" />)}
+                        </div>
+                      )}
                       <p className="mt-4 text-xs font-medium text-ink">
                         {review.author ?? 'Verified buyer'}
                         {review.createdAt &&

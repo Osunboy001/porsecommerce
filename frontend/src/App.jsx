@@ -10,7 +10,21 @@ import Contact from './pages/Contact'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import ProductDetail from './pages/ProductDetail'
+import SellerAccount from './pages/SellerAccount'
+import SellerAuth from './pages/SellerAuth'
+import SellerProducts from './pages/SellerProducts'
+import SellerStore from './pages/SellerStore'
 import Shop from './pages/Shop'
+import CustomerAuth from './pages/CustomerAuth'
+import CustomerLayout from './components/CustomerLayout'
+import CustomerMarket from './pages/CustomerMarket'
+import CustomerCategories from './pages/CustomerCategories'
+import CustomerOverview from './pages/CustomerOverview'
+import CustomerOrders from './pages/CustomerOrders'
+import CustomerWishlist from './pages/CustomerWishlist'
+import CustomerProfile from './pages/CustomerProfile'
+import CustomerProductDetail from './pages/CustomerProductDetail'
+import CustomerReviews from './pages/CustomerReviews'
 import { formatPrice, getCategories, getProducts } from './lib/api'
 import { readFilters, writeFilters } from './lib/filters'
 
@@ -151,21 +165,26 @@ export default function App() {
     onClearFilters: clearFilters,
   }
 
+  const isAccountArea = location.pathname.startsWith('/account')
+
   return (
     <div id="top" className="min-h-screen bg-canvas">
-      <div className="bg-ink px-5 py-2 text-center text-xs font-medium text-white sm:text-sm">
-        <p>
-          Free shipping on orders over $100 · New arrivals every week ·{' '}
-          <Link to="/shop" className="font-semibold text-ember-300 underline-offset-2 hover:underline">Shop now</Link>
-        </p>
-      </div>
-
-      <Header
-        cartCount={cartCount}
-        query={query}
-        onQueryChange={handleQueryChange}
-        onBagClick={() => setCartOpen(true)}
-      />
+      {!isAccountArea && (
+        <>
+          <div className="bg-ink px-5 py-2 text-center text-xs font-medium text-white sm:text-sm">
+            <p>
+              Free shipping on orders over $100 · New arrivals every week ·{' '}
+              <Link to="/shop" className="font-semibold text-ember-300 underline-offset-2 hover:underline">Shop now</Link>
+            </p>
+          </div>
+          <Header
+            cartCount={cartCount}
+            query={query}
+            onQueryChange={handleQueryChange}
+            onBagClick={() => setCartOpen(true)}
+          />
+        </>
+      )}
 
       {loading ? (
         <main className="mx-auto max-w-7xl px-5 py-24 text-center text-sm text-muted">Loading shop…</main>
@@ -200,11 +219,28 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact onSubmit={showToast} />} />
           <Route path="/product/:slug" element={<ProductDetail products={products} onAdd={addToCart} />} />
+          <Route path="/seller/signup" element={<SellerAuth mode="signup" />} />
+          <Route path="/seller/login" element={<SellerAuth mode="login" />} />
+          <Route path="/seller/products" element={<SellerProducts />} />
+          <Route path="/seller" element={<SellerAccount />} />
+          <Route path="/stores/:slug" element={<SellerStore onAdd={addToCart} />} />
+          <Route path="/signup" element={<CustomerAuth mode="signup" />} />
+          <Route path="/login" element={<CustomerAuth mode="login" />} />
+          <Route path="/account" element={<CustomerLayout cartCount={cartCount} onBagClick={() => setCartOpen(true)} />}>
+            <Route index element={<CustomerMarket onAdd={addToCart} />} />
+            <Route path="categories" element={<CustomerCategories />} />
+            <Route path="overview" element={<CustomerOverview />} />
+            <Route path="orders" element={<CustomerOrders />} />
+            <Route path="wishlist" element={<CustomerWishlist />} />
+            <Route path="reviews" element={<CustomerReviews />} />
+            <Route path="profile" element={<CustomerProfile />} />
+            <Route path="product/:slug" element={<CustomerProductDetail onAdd={addToCart} />} />
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
       )}
 
-      <SiteFooter />
+      {!isAccountArea && <SiteFooter />}
 
       <CartDrawer
         open={cartOpen}

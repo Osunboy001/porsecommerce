@@ -5,12 +5,13 @@ import { ChevronRight, Menu, Search, ShoppingBag, X } from 'lucide-react'
 const links = [
   { to: '/', label: 'Home' },
   { to: '/shop', label: 'Shop' },
-  { to: '/categories', label: 'Categories' },
+  { to: '/categories', label: 'Categories', accountTo: '/account/categories' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
+  { to: '/seller/signup', label: 'Sell with us' },
 ]
 
-export default function Header({ cartCount, query, onQueryChange, onBagClick }) {
+export default function Header({ cartCount, query, onQueryChange, onBagClick, isAccountArea = false }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
 
@@ -50,16 +51,18 @@ export default function Header({ cartCount, query, onQueryChange, onBagClick }) 
 
         <nav className="ml-6 hidden items-center gap-7 text-sm font-medium lg:flex" aria-label="Main navigation">
           {links.slice(1).map((link) => (
-            <NavLink key={link.to} to={link.to} className={desktopLinkClass}>
+            <NavLink
+              key={link.to}
+              to={isAccountArea && link.accountTo ? link.accountTo : link.to}
+              className={desktopLinkClass}
+            >
               {link.label}
             </NavLink>
           ))}
-          <a href="/admin" className={`${desktopLinkClass({})} font-semibold text-purple-600`}>
-            Admin
-          </a>
         </nav>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <Link to="/login" className="hidden text-sm font-medium text-muted transition hover:text-ink sm:block">Sign in</Link>
           <label className="relative hidden sm:block">
             <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
             <input
@@ -119,7 +122,7 @@ export default function Header({ cartCount, query, onQueryChange, onBagClick }) 
             {links.map((link) => (
               <NavLink
                 key={link.to}
-                to={link.to}
+                to={isAccountArea && link.accountTo ? link.accountTo : link.to}
                 end={link.to === '/'}
                 onClick={() => setMenuOpen(false)}
                 className={mobileLinkClass}
@@ -128,10 +131,10 @@ export default function Header({ cartCount, query, onQueryChange, onBagClick }) 
                 <ChevronRight size={16} />
               </NavLink>
             ))}
-            <a href="/admin" onClick={() => setMenuOpen(false)} className={`${mobileLinkClass({})} text-purple-700`}>
-              Admin
+            <NavLink to="/login" onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
+              Sign in
               <ChevronRight size={16} />
-            </a>
+            </NavLink>
           </div>
         </nav>
       )}

@@ -62,6 +62,13 @@ export function normalizeProduct(product) {
   }
 }
 
+export function discountPercent(product) {
+  const original = Number(product.compareAtPrice)
+  const current = Number(product.price)
+  if (!original || !current || original <= current) return 0
+  return Math.round(((original - current) / original) * 100)
+}
+
 export async function getCategories() {
   const data = await fetchJson('/categories')
   return data.map((category) => ({

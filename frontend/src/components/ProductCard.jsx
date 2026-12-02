@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Plus, Star } from 'lucide-react'
-import { formatPrice } from '../lib/api'
+import { discountPercent, formatPrice } from '../lib/api'
 
 const badgeStyles = {
   New: 'bg-purple-600 text-white',
@@ -8,11 +8,14 @@ const badgeStyles = {
   Limited: 'bg-ember-500 text-white',
 }
 
-export default function ProductCard({ product, onAdd }) {
+export default function ProductCard({ product, onAdd, linkPrefix = "/product" }) {
+  const off = discountPercent(product)
+  const hasOldPrice = Number(product.compareAtPrice) > Number(product.price)
+
   return (
     <article className="group">
       <div className="relative overflow-hidden rounded-4xl bg-purple-50 shadow-soft">
-        <Link to={`/product/${product.slug}`} aria-label={`View ${product.name}`} className="block">
+        <Link to={`${linkPrefix}/${product.slug}`} aria-label={`View ${product.name}`} className="block">
           <img
             src={product.image}
             alt={product.name}
@@ -29,6 +32,12 @@ export default function ProductCard({ product, onAdd }) {
           </span>
         )}
 
+        {off > 0 && (
+          <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-rose-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-soft">
+            -{off}%
+          </span>
+        )}
+
         <button
           type="button"
           onClick={() => onAdd(product)}
@@ -40,7 +49,7 @@ export default function ProductCard({ product, onAdd }) {
       </div>
 
       <div className="px-1 pt-4">
-        <Link to={`/product/${product.slug}`} className="block">
+        <Link to={`${linkPrefix}/${product.slug}`} className="block">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-purple-500">
             {product.category}
           </p>
@@ -49,6 +58,12 @@ export default function ProductCard({ product, onAdd }) {
           </h3>
         </Link>
 
+        {product.seller && (
+          <p className="mt-1 text-[11px] text-muted">
+            by <span className="font-semibold text-ink">{product.seller.name}</span>
+          </p>
+        )}
+
         <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
           <Star size={13} className="fill-ember-500 text-ember-500" />
           <span className="font-accent font-semibold text-ink">{product.rating.toFixed(1)}</span>
@@ -56,7 +71,10 @@ export default function ProductCard({ product, onAdd }) {
         </div>
 
         <p className="mt-2 line-clamp-1 text-sm text-muted">{product.description}</p>
-        <p className="mt-3 font-accent text-base font-bold text-ink">{formatPrice(product.price)}</p>
+        <div className="mt-3 flex flex-wrap items-baseline gap-2">
+          <span className="font-accent text-base font-bold text-ink">{formatPrice(product.price)}</span>
+          {hasOldPrice && <span className="font-accent text-xs text-muted line-through">{formatPrice(product.compareAtPrice)}</span>}
+        </div>
       </div>
     </article>
   )
