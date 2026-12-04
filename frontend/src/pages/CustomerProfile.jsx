@@ -45,7 +45,12 @@ export default function CustomerProfile() {
         <UserRound size={18} className="text-purple-700" />
         <h1 className="font-display text-2xl font-bold text-ink">Profile</h1>
       </div>
-      <p className="mt-1 text-sm text-muted">{customer.email}</p>
+      <p className="mt-1 text-sm text-muted">
+        {customer.email}
+        <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${customer.emailVerified ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+          {customer.emailVerified ? 'Verified' : 'Not verified'}
+        </span>
+      </p>
       <form onSubmit={onSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
         <label className="text-sm">First name<input required value={form.firstName} onChange={e => setForm(f => ({...f, firstName: e.target.value}))} className="mt-1 w-full rounded-xl border border-black/[0.08] px-3 py-2" /></label>
         <label className="text-sm">Last name<input required value={form.lastName} onChange={e => setForm(f => ({...f, lastName: e.target.value}))} className="mt-1 w-full rounded-xl border border-black/[0.08] px-3 py-2" /></label>

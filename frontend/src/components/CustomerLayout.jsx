@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Grid3X3, Heart, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, Star, Store, UserRound, X } from 'lucide-react'
+import { Bell, Grid3X3, Heart, LayoutDashboard, LogOut, Mail, Menu, Package, ShoppingBag, Star, Store, UserRound, X } from 'lucide-react'
 import { clearCustomerToken, customerFetch, getCustomerToken } from '../lib/customer-api'
 
 const navItems = [
@@ -18,6 +18,8 @@ export default function CustomerLayout({ cartCount = 0, onBagClick }) {
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const [customer, setCustomer] = useState(null)
+  const [resending, setResending] = useState(false)
+  const [resendMessage, setResendMessage] = useState('')
 
   useEffect(() => { setOpen(false) }, [location.pathname])
 
@@ -33,6 +35,19 @@ export default function CustomerLayout({ cartCount = 0, onBagClick }) {
   function logout() {
     clearCustomerToken()
     navigate('/login', { replace: true })
+  }
+
+  async function resendVerification() {
+    setResending(true)
+    setResendMessage('')
+    try {
+      await customerFetch('/verify-email/resend', { method: 'POST' })
+      setResendMessage('Verification email sent. Check your inbox.')
+    } catch (err) {
+      setResendMessage(err.message || 'Could not send the email. Try again later.')
+    } finally {
+      setResending(false)
+    }
   }
 
   const linkClass = ({ isActive }) =>
@@ -75,6 +90,29 @@ export default function CustomerLayout({ cartCount = 0, onBagClick }) {
         </aside>
 
         <div className="min-w-0 flex-1">
+          {customer && customer.emailVerified === false && (
+            <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <Mail size={18} className="mt-0.5 shrink-0 text-amber-700" />
+                  <div>
+                    <p className="text-sm font-semibold text-amber-900">Please verify your email address</p>
+                    <p className="mt-0.5 text-xs text-amber-800">
+                      We sent a 6-digit code to {customer.email}. Sign in again to enter it.
+                    </p>
+                    {resendMessage && <p className="mt-1 text-xs font-medium text-amber-900">{resendMessage}</p>}
+                  </div>
+                </div>
+                <button
+                  onClick={resendVerification}
+                  disabled={resending}
+                  className="rounded-full border border-amber-300 bg-white px-4 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+                >
+                  {resending ? 'Sending…' : 'Resend code'}
+                </button>
+              </div>
+            </div>
+          )}
           <Outlet context={{ customer, setCustomer }} />
         </div>
       </div>

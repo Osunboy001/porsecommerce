@@ -3,6 +3,7 @@ import cors from 'cors'
 import { env } from './config/env.js'
 import { uploadDir } from './config/upload.js'
 import apiRouter from './routers/index.js'
+import uploadRouter from './routers/upload.router.js'
 import { notFound } from './middlewares/notFound.middleware.js'
 import { errorHandler } from './middlewares/error.middleware.js'
 
@@ -11,6 +12,7 @@ const app = express()
 app.use(cors({ origin: env.webUrl }))
 app.use(express.json())
 
+app.use('/api/uploads', uploadRouter)
 app.use('/api/uploads', express.static(uploadDir, { maxAge: '7d' }))
 app.use('/api', apiRouter)
 

@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { requireCustomerAuth } from '../middlewares/customer-auth.middleware.js'
 import {
   addWishlist,
+  forgotPassword,
   login,
   me,
   notifications,
@@ -10,7 +11,12 @@ import {
   readNotification,
   register,
   removeWishlist,
+  resendVerification,
+  resendVerificationCode,
+  resetPassword,
   updateMe,
+  verifyEmail,
+  verifyEmailCode,
   wishlist,
 } from '../controllers/customer-auth.controller.js'
 import * as reviews from '../controllers/customer-review.controller.js'
@@ -20,6 +26,12 @@ const router = Router()
 
 router.post('/register', register)
 router.post('/login', login)
+router.get('/verify-email', verifyEmail)
+router.post('/verify-email/resend', requireCustomerAuth, resendVerification)
+router.post('/verify-code', verifyEmailCode)
+router.post('/verify-code/resend', resendVerificationCode)
+router.post('/forgot-password', forgotPassword)
+router.post('/reset-password', resetPassword)
 router.get('/me', requireCustomerAuth, me)
 router.patch('/me', requireCustomerAuth, updateMe)
 router.get('/overview', requireCustomerAuth, overview)

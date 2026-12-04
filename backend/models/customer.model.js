@@ -23,6 +23,7 @@ export function serializeCustomer(customer, stats = {}) {
     state: customer.state ?? '',
     country: customer.country ?? '',
     status: customer.status ?? 'ACTIVE',
+    emailVerified: Boolean(customer.emailVerified),
     orderCount: stats.orderCount ?? 0,
     totalSpent: (stats.totalCents ?? 0) / 100,
     createdAt: toIso(customer.createdAt),
@@ -100,6 +101,7 @@ export async function createCustomer(data) {
     country: data.country ?? '',
     passwordHash: data.passwordHash,
     status: 'ACTIVE',
+    emailVerified: Boolean(data.emailVerified),
     createdAt: now,
     updatedAt: now,
   }
@@ -114,6 +116,125 @@ export async function verifyCustomerPassword(email, password, compare) {
   if (!customer || customer.status !== 'ACTIVE' || !customer.passwordHash) return null
   const matches = await compare(password, customer.passwordHash)
   return matches ? serializeCustomer(customer) : null
+}
+
+export async function setEmailVerification(id, { tokenHash, expiresAt }) {
+  if (!ObjectId.isValid(id)) return false
+  const collection = await customersCol()
+  await collection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: {
+        emailVerificationTokenHash: tokenHash,
+        emailVerificationExpiresAt: expiresAt,
+        updatedAt: new Date(),
+      },
+    },
+  )
+  return true
+}
+
+export async function setEmailVerificationCode(id, { codeHash, expiresAt }) {
+  if (!ObjectId.isValid(id)) return false
+  const collection = await customersCol()
+  await collection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: {
+        emailVerificationCodeHash: codeHash,
+        emailVerificationCodeExpiresAt: expiresAt,
+        emailVerificationCodeSentAt: new Date(),
+        emailVerificationCodeAttempts: 0,
+        updatedAt: new Date(),
+      },
+    },
+  )
+  return true
+}
+
+export async function incrementEmailVerificationAttempts(id) {
+  if (!ObjectId.isValid(id)) return
+  const collection = await customersCol()
+  await collection.updateOne(
+    { _id: new ObjectId(id) },
+    { $inc: { emailVerificationCodeAttempts: 1 } },
+  )
+}
+
+export async function findCustomerByVerificationTokenHash(tokenHash) {
+  if (typeof tokenHash !== 'string' || !tokenHash) return null
+  const collection = await customersCol()
+  return collection.findOne({ emailVerificationTokenHash: tokenHash })
+}
+
+export async function markEmailVerified(id) {
+  if (!ObjectId.isValid(id)) return null
+  const collection = await customersCol()
+  await collection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: { emailVerified: true, emailVerifiedAt: new Date(), updatedAt: new Date() },
+      $unset: {
+        emailVerificationTokenHash: '',
+        emailVerificationExpiresAt: '',
+        emailVerificationCodeHash: '',
+        emailVerificationCodeExpiresAt: '',
+        emailVerificationCodeSentAt: '',
+        emailVerificationCodeAttempts: '',
+      },
+    },
+  )
+  return findCustomerById(id)
+}
+
+export async function setPasswordReset(id, { tokenHash, expiresAt }) {
+  if (!ObjectId.isValid(id)) return false
+  const collection = await customersCol()
+  await collection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: {
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpiresAt: expiresAt,
+        updatedAt: new Date(),
+      },
+    },
+  )
+  return true
+}
+
+export async function findCustomerByPasswordResetTokenHash(tokenHash) {
+  if (typeof tokenHash !== 'string' || !tokenHash) return null
+  const collection = await customersCol()
+  return collection.findOne({ passwordResetTokenHash: tokenHash })
+}
+
+export async function resetCustomerPassword(id, passwordHash) {
+  if (!ObjectId.isValid(id)) return null
+  const collection = await customersCol()
+  await collection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: {
+        passwordHash,
+        // Clicking the emailed reset link also proves ownership of the address.
+        emailVerified: true,
+        emailVerifiedAt: new Date(),
+        updatedAt: new Date(),
+      },
+      $unset: {
+        passwordResetTokenHash: '',
+        passwordResetExpiresAt: '',
+        emailVerificationTokenHash: '',
+        emailVerificationExpiresAt: '',
+        emailVerificationCodeHash: '',
+        emailVerificationCodeExpiresAt: '',
+        emailVerificationCodeSentAt: '',
+        emailVerificationCodeAttempts: '',
+      },
+    },
+  )
+  return findCustomerById(id)
 }
 
 export async function updateCustomer(id, updates) {

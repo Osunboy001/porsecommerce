@@ -1,6 +1,8 @@
 export function errorHandler(error, _req, res, _next) {
-  if (error.status && error.status < 500) {
-    res.status(error.status).json({ error: error.message })
+  // httpError() messages are intentional and safe to expose, including 5xx
+  // cases such as "email delivery is not configured".
+  if (error.status) {
+    res.status(error.status).json({ error: error.message, ...(error.details ?? {}) })
     return
   }
 

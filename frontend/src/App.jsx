@@ -25,6 +25,9 @@ import CustomerWishlist from './pages/CustomerWishlist'
 import CustomerProfile from './pages/CustomerProfile'
 import CustomerProductDetail from './pages/CustomerProductDetail'
 import CustomerReviews from './pages/CustomerReviews'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
+import VerifyEmail from './pages/VerifyEmail'
 import { formatPrice, getCategories, getProducts } from './lib/api'
 import { readFilters, writeFilters } from './lib/filters'
 
@@ -226,6 +229,9 @@ export default function App() {
           <Route path="/stores/:slug" element={<SellerStore onAdd={addToCart} />} />
           <Route path="/signup" element={<CustomerAuth mode="signup" />} />
           <Route path="/login" element={<CustomerAuth mode="login" />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/account" element={<CustomerLayout cartCount={cartCount} onBagClick={() => setCartOpen(true)} />}>
             <Route index element={<CustomerMarket onAdd={addToCart} />} />
             <Route path="categories" element={<CustomerCategories />} />

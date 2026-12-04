@@ -27,6 +27,11 @@ export async function customerFetch(path, { method = 'GET', body } = {}) {
   if (response.status === 401 && !path.startsWith('/login') && !path.startsWith('/register')) {
     clearCustomerToken()
   }
-  if (!response.ok) throw new Error(data?.error ?? `Request failed (${response.status})`)
+  if (!response.ok) {
+    const error = new Error(data?.error ?? `Request failed (${response.status})`)
+    error.status = response.status
+    error.data = data
+    throw error
+  }
   return data
 }
