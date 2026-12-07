@@ -4,7 +4,7 @@ import { isMailConfigured, sendMail } from '../lib/mailer.js'
 const to = process.argv[2] || env.mailFromEmail
 
 if (!isMailConfigured()) {
-  console.error('Mail is not configured. Set MAIL_FROM_EMAIL and BREVO_SMTP_USER (or BREVO_API_KEY) in .env.')
+  console.error('Mail is not configured. Set MAIL_FROM_EMAIL and BREVO_API_KEY in .env.')
   process.exit(1)
 }
 
