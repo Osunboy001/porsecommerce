@@ -19,9 +19,6 @@ export const env = {
   seedAdminPassword: process.env.ADMIN_SEED_PASSWORD ?? '',
   mailFromEmail: process.env.MAIL_FROM_EMAIL ?? '',
   mailFromName: process.env.MAIL_FROM_NAME ?? 'Porse Commerce',
-  // REST API key (starts with "xkeysib-"). Preferred when present.
+  // Brevo REST API key (starts with "xkeysib-").
   brevoApiKey: process.env.BREVO_API_KEY ?? '',
-  // SMTP relay key (starts with "xsmtpsib-") + the Brevo login email it belongs to.
-  brevoSmtpKey: process.env.BREVO_SMTP_KEY ?? '',
-  brevoSmtpUser: process.env.BREVO_SMTP_USER ?? '',
 }
