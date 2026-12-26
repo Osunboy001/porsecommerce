@@ -10,7 +10,8 @@ import { errorHandler } from './middlewares/error.middleware.js'
 const app = express()
 
 app.use(cors({ origin: env.webUrl }))
-app.use(express.json())
+// Voice notes are sent as base64 inline audio to Gemini.
+app.use(express.json({ limit: '10mb' }))
 
 app.use('/api/uploads', uploadRouter)
 app.use('/api/uploads', express.static(uploadDir, { maxAge: '7d' }))
