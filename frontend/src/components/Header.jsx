@@ -8,6 +8,7 @@ const links = [
   { to: '/categories', label: 'Categories', accountTo: '/account/categories' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
+  { to: '/support', label: 'AI Support' },
   { to: '/seller/signup', label: 'Sell with us' },
 ]
 
