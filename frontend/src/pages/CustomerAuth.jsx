@@ -5,6 +5,54 @@ import { customerFetch, setCustomerToken } from '../lib/customer-api'
 
 const inputClass = 'w-full rounded-xl border border-black/10 bg-white px-3.5 py-3 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100'
 
+function AuthArt() {
+  return (
+    <svg viewBox="0 0 480 420" fill="none" xmlns="http://www.w3.org/2000/svg" className="mx-auto h-auto w-full max-w-md" role="img" aria-label="Person shopping illustration">
+      <circle cx="240" cy="210" r="170" fill="#EDE7FF" />
+      <circle cx="240" cy="210" r="132" fill="#FFFFFF" fillOpacity="0.45" />
+      <circle cx="388" cy="96" r="22" fill="#FFAB6B" />
+      <circle cx="92" cy="118" r="10" fill="#7C4DFF" fillOpacity="0.35" />
+      <circle cx="404" cy="286" r="8" fill="#FF6B00" fillOpacity="0.7" />
+      <ellipse cx="240" cy="372" rx="150" ry="18" fill="#2C1268" fillOpacity="0.12" />
+
+      <path d="M150 350c0-62 40-102 90-102s90 40 90 102" fill="#FF6B00" />
+      <rect x="222" y="220" width="36" height="42" rx="18" fill="#F2B08C" />
+      <circle cx="240" cy="186" r="56" fill="#F7C3A3" />
+      <circle cx="186" cy="191" r="10" fill="#F2B08C" />
+      <circle cx="294" cy="191" r="10" fill="#F2B08C" />
+
+      <path d="M184 185c0-38 24-64 56-64s56 26 56 64c-8-7-14-22-17-34-14 12-30 18-50 18-15 0-29-4-40-12-2 12-3 20-5 28z" fill="#5122BE" />
+      <ellipse cx="208" cy="203" rx="9" ry="5" fill="#FF8A3D" fillOpacity="0.35" />
+      <ellipse cx="272" cy="203" rx="9" ry="5" fill="#FF8A3D" fillOpacity="0.35" />
+      <circle cx="222" cy="189" r="5" fill="#2C1268" />
+      <circle cx="258" cy="189" r="5" fill="#2C1268" />
+      <circle cx="224" cy="187" r="1.6" fill="#FFFFFF" />
+      <circle cx="260" cy="187" r="1.6" fill="#FFFFFF" />
+      <path d="M224 208c5 7 11 10 16 10s11-3 16-10" stroke="#2C1268" strokeWidth="4" strokeLinecap="round" />
+
+      <g transform="translate(286 258)">
+        <path d="M0 0h92l-10 82a10 10 0 01-10 9H20a10 10 0 01-10-9L0 0z" fill="#7C4DFF" />
+        <path d="M24 0V-20a22 22 0 0144 0V0" stroke="#5122BE" strokeWidth="6" strokeLinecap="round" />
+        <rect x="18" y="28" width="56" height="8" rx="4" fill="#FFFFFF" fillOpacity="0.35" />
+        <rect x="24" y="46" width="44" height="8" rx="4" fill="#FFFFFF" fillOpacity="0.25" />
+      </g>
+
+      <circle cx="292" cy="332" r="16" fill="#F7C3A3" />
+      <circle cx="150" cy="344" r="16" fill="#F7C3A3" />
+
+      <g transform="translate(108 248)">
+        <rect x="0" y="0" width="86" height="58" rx="10" fill="#FFFFFF" stroke="#D9CCFF" strokeWidth="2.5" />
+        <path d="M0 10h86" stroke="#D9CCFF" strokeWidth="2.5" />
+        <circle cx="43" cy="36" r="10" fill="#FF6B00" />
+        <path d="M39 36l3 3 6-7" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+
+      <path d="M96 190l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10z" fill="#FFAB6B" />
+      <path d="M392 214l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" fill="#7C4DFF" fillOpacity="0.7" />
+    </svg>
+  )
+}
+
 function Field({ label, children }) {
   return (
     <label className="block">
@@ -202,6 +250,9 @@ export default function CustomerAuth({ mode }) {
               ? 'Register to track orders, save wishlist items, and get delivery updates. We’ll email a 6-digit code to confirm your address.'
               : 'Sign in to view your orders, wishlist, and account activity.'}
           </p>
+          <div className="mt-8 hidden max-w-lg lg:block">
+            <AuthArt />
+          </div>
         </section>
 
         <section className="rounded-3xl border border-black/[0.06] bg-white p-6 shadow-lift sm:p-8">
