@@ -1,5 +1,12 @@
 import { Router } from 'express'
-import { login, me, signup, store } from '../controllers/seller-auth.controller.js'
+import {
+  login,
+  me,
+  resendVerificationCode,
+  signup,
+  store,
+  verifyEmailCode,
+} from '../controllers/seller-auth.controller.js'
 import * as products from '../controllers/seller-product.controller.js'
 import { uploadImage } from '../controllers/upload.controller.js'
 import { requireSellerAuth } from '../middlewares/seller-auth.middleware.js'
@@ -8,6 +15,8 @@ const router = Router()
 
 router.post('/signup', signup)
 router.post('/login', login)
+router.post('/verify-code', verifyEmailCode)
+router.post('/verify-code/resend', resendVerificationCode)
 router.get('/me', requireSellerAuth, me)
 router.post('/uploads', requireSellerAuth, uploadImage)
 
