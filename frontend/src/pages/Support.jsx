@@ -6,7 +6,7 @@ import { askSupport, getSupportStatus } from '../lib/api'
 const GREETING = {
   role: 'assistant',
   content:
-    'Hi! I’m the porsecommerce AI assistant. Ask me about products, delivery, returns, seller applications, or your account — type it or send a voice message.',
+    'Hi! I’m the porsecommerce AI assistant. Tell me what’s going on — a question, an order problem, a return, or a seller application — and we’ll work through it together. You can type or send a voice message.',
 }
 
 const SUGGESTIONS = [
@@ -37,7 +37,7 @@ function blobToBase64(blob) {
 function toChatHistory(messages) {
   return messages
     .filter((item) => !item.audioUrl && (item.role === 'user' || item.role === 'assistant'))
-    .slice(-9)
+    .slice(-14)
     .map(({ role, content }) => ({ role, content }))
 }
 
@@ -344,7 +344,7 @@ export default function Support() {
                 onChange={(event) => setInput(event.target.value)}
                 placeholder={available ? 'Write your question…' : 'AI support is unavailable right now'}
                 disabled={!available || busy || recording}
-                maxLength={1000}
+                maxLength={1500}
                 className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm text-ink outline-none placeholder:text-muted/70"
               />
               <button
