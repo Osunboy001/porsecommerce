@@ -145,11 +145,11 @@ export async function issueVerificationEmail(customer) {
  * Generates a 6-digit code, stores only its hash, and emails it. Returns
  * whether the provider accepted the message.
  */
-export async function issueVerificationCode(customer) {
+export async function issueVerificationCode(customer, setCode = setEmailVerificationCode) {
   if (!customer?.id || !customer?.email) return { sent: false, code: null }
 
   const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0')
-  await setEmailVerificationCode(customer.id, {
+  await setCode(customer.id, {
     codeHash: hashVerificationCode(customer.email, code),
     expiresAt: new Date(Date.now() + VERIFICATION_CODE_TTL_MS),
   })
