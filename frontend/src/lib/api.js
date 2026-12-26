@@ -83,3 +83,19 @@ export async function getProducts() {
   const data = await fetchJson('/products')
   return data.map(normalizeProduct)
 }
+
+export async function getSupportStatus() {
+  return fetchJson('/support/status')
+}
+
+export async function askSupport(message, history = []) {
+  const response = await fetch(`${API_BASE}/support/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, history }),
+  })
+
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(data?.error ?? `Request failed (${response.status})`)
+  return data.reply
+}
