@@ -88,11 +88,15 @@ export async function getSupportStatus() {
   return fetchJson('/support/status')
 }
 
-export async function askSupport(message, history = []) {
+export async function askSupport(messageOrAudio, history = []) {
+  const body =
+    typeof messageOrAudio === 'string'
+      ? { message: messageOrAudio, history }
+      : { ...messageOrAudio, history }
   const response = await fetch(`${API_BASE}/support/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, history }),
+    body: JSON.stringify(body),
   })
 
   const data = await response.json().catch(() => ({}))
