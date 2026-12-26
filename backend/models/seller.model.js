@@ -15,6 +15,7 @@ function serialize(seller, stats = {}) {
     email: seller.email ?? '',
     phone: seller.phone ?? '',
     status: seller.status ?? 'PENDING',
+    emailVerified: Boolean(seller.emailVerified),
     commissionRate: seller.commissionRate ?? 0,
     rating: seller.rating ?? 0,
     productCount: stats.productCount ?? 0,
@@ -63,6 +64,13 @@ export async function findSellerByEmail(email) {
   if (typeof email !== 'string') return null
   const db = await getDb()
   return serialize(await db.collection('sellers').findOne({ email: email.trim().toLowerCase() }))
+}
+
+// Raw document for auth flows that need verification hashes and _id.
+export async function findRawSellerByEmail(email) {
+  if (typeof email !== 'string') return null
+  const db = await getDb()
+  return db.collection('sellers').findOne({ email: email.trim().toLowerCase() })
 }
 
 export async function findSellerBySlug(slug) {
@@ -115,6 +123,7 @@ export async function createSeller(data) {
     phone: data.phone ?? '',
     passwordHash: data.passwordHash ?? null,
     status: data.status ?? 'PENDING',
+    emailVerified: Boolean(data.emailVerified),
     commissionRate: data.commissionRate ?? 0,
     rating: data.rating ?? 0,
     createdAt: now,
@@ -122,6 +131,56 @@ export async function createSeller(data) {
   }
   const result = await db.collection('sellers').insertOne(doc)
   return serialize({ ...doc, _id: result.insertedId })
+}
+
+async function sellersCol() {
+  const db = await getDb()
+  return db.collection('sellers')
+}
+
+export async function setSellerVerificationCode(id, { codeHash, expiresAt }) {
+  if (!ObjectId.isValid(id)) return false
+  const collection = await sellersCol()
+  await collection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: {
+        emailVerificationCodeHash: codeHash,
+        emailVerificationCodeExpiresAt: expiresAt,
+        emailVerificationCodeSentAt: new Date(),
+        emailVerificationCodeAttempts: 0,
+        updatedAt: new Date(),
+      },
+    },
+  )
+  return true
+}
+
+export async function incrementSellerVerificationAttempts(id) {
+  if (!ObjectId.isValid(id)) return
+  const collection = await sellersCol()
+  await collection.updateOne(
+    { _id: new ObjectId(id) },
+    { $inc: { emailVerificationCodeAttempts: 1 } },
+  )
+}
+
+export async function markSellerEmailVerified(id) {
+  if (!ObjectId.isValid(id)) return null
+  const collection = await sellersCol()
+  await collection.updateOne(
+    { _id: new ObjectId(id) },
+    {
+      $set: { emailVerified: true, emailVerifiedAt: new Date(), updatedAt: new Date() },
+      $unset: {
+        emailVerificationCodeHash: '',
+        emailVerificationCodeExpiresAt: '',
+        emailVerificationCodeSentAt: '',
+        emailVerificationCodeAttempts: '',
+      },
+    },
+  )
+  return findSellerById(id)
 }
 
 export async function updateSeller(id, updates) {
