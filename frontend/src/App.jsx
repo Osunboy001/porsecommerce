@@ -15,6 +15,7 @@ import SellerAuth from './pages/SellerAuth'
 import SellerProducts from './pages/SellerProducts'
 import SellerStore from './pages/SellerStore'
 import Shop from './pages/Shop'
+import Support from './pages/Support'
 import CustomerAuth from './pages/CustomerAuth'
 import CustomerLayout from './components/CustomerLayout'
 import CustomerMarket from './pages/CustomerMarket'
@@ -221,6 +222,7 @@ export default function App() {
           <Route path="/categories" element={<Categories categories={categories} products={products} />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact onSubmit={showToast} />} />
+          <Route path="/support" element={<Support />} />
           <Route path="/product/:slug" element={<ProductDetail products={products} onAdd={addToCart} />} />
           <Route path="/seller/signup" element={<SellerAuth mode="signup" />} />
           <Route path="/seller/login" element={<SellerAuth mode="login" />} />
