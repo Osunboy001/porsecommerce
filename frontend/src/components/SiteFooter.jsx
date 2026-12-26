@@ -13,8 +13,8 @@ const columns = [
     title: 'Customer Service',
     links: [
       { label: 'Contact', to: '/contact' },
-      { label: 'FAQ', to: '/contact' },
-      { label: 'Help', to: '/contact' },
+      { label: 'AI Support', to: '/support' },
+      { label: 'Help', to: '/support' },
     ],
   },
   {
