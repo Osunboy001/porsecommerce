@@ -1,12 +1,14 @@
 import { env } from '../config/env.js'
 import { httpError } from './http-error.js'
 
-const REQUEST_TIMEOUT_MS = 30_000
+const REQUEST_TIMEOUT_MS = 45_000
 
 export function isGeminiConfigured() {
   return Boolean(env.geminiApiKey)
 }
 
+// Calls the Google Gemini generateContent API. The key stays on the server
+// and is never sent to the browser. Messages may include inline audio parts.
 export async function askGemini({ system, messages }) {
   if (!isGeminiConfigured()) {
     throw httpError(503, 'AI support is not configured yet. Please email hello@porsecommerce.com.')
@@ -24,9 +26,14 @@ export async function askGemini({ system, messages }) {
       },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
-        contents: messages.map(({ role, content }) => ({
+        contents: messages.map(({ role, content, audio }) => ({
           role: role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: content }],
+          parts: audio
+            ? [
+                { text: content || 'Listen to this customer voice message and answer their question.' },
+                { inlineData: { mimeType: audio.mimeType, data: audio.data } },
+              ]
+            : [{ text: content }],
         })),
         generationConfig: {
           maxOutputTokens: 600,
