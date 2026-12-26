@@ -36,7 +36,7 @@ export async function askGemini({ system, messages }) {
             : [{ text: content }],
         })),
         generationConfig: {
-          maxOutputTokens: 600,
+          maxOutputTokens: 800,
           temperature: 0.7,
         },
       }),
