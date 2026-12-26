@@ -21,4 +21,7 @@ export const env = {
   mailFromName: process.env.MAIL_FROM_NAME ?? 'Porse Commerce',
   // Brevo REST API key (starts with "xkeysib-").
   brevoApiKey: process.env.BREVO_API_KEY ?? '',
+  // Google Gemini API key for the AI support chat.
+  geminiApiKey: process.env.GEMINI_API_KEY ?? '',
+  geminiModel: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
 }
