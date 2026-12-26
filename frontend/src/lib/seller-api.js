@@ -25,7 +25,12 @@ export async function sellerFetch(path, { method = 'GET', body } = {}) {
 
   const data = await response.json().catch(() => ({}))
   if (response.status === 401 && !path.startsWith('/login')) clearSellerToken()
-  if (!response.ok) throw new Error(data?.error ?? `Request failed (${response.status})`)
+  if (!response.ok) {
+    const error = new Error(data?.error ?? `Request failed (${response.status})`)
+    error.status = response.status
+    error.data = data
+    throw error
+  }
   return data
 }
 
