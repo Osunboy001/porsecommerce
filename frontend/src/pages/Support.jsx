@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUp, ChevronRight, MessageCircle, Mic, RotateCcw, Send, Sparkles, Square, X } from 'lucide-react'
 import { askSupport, getSupportStatus } from '../lib/api'
+import TurnstileWidget from '../components/TurnstileWidget'
 
 const GREETING = {
   role: 'assistant',
@@ -54,6 +55,8 @@ export default function Support() {
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
   const [micError, setMicError] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const bottomRef = useRef(null)
   const recorderRef = useRef(null)
   const streamRef = useRef(null)
@@ -113,11 +116,13 @@ export default function Support() {
     setError('')
     setBusy(true)
     try {
-      const reply = await askSupport({ audio: { mimeType, data: base64 } }, history)
+      const reply = await askSupport({ audio: { mimeType, data: base64 } }, history, turnstileToken)
       setMessages((current) => [...current, { role: 'assistant', content: reply }])
     } catch (err) {
       setError(err.message)
     } finally {
+      setTurnstileToken('')
+      setTurnstileResetKey((key) => key + 1)
       setBusy(false)
     }
   }
@@ -202,11 +207,13 @@ export default function Support() {
     setBusy(true)
 
     try {
-      const reply = await askSupport(message, history)
+      const reply = await askSupport(message, history, turnstileToken)
       setMessages((current) => [...current, { role: 'assistant', content: reply }])
     } catch (err) {
       setError(err.message)
     } finally {
+      setTurnstileToken('')
+      setTurnstileResetKey((key) => key + 1)
       setBusy(false)
     }
   }
@@ -367,6 +374,10 @@ export default function Support() {
               >
                 <ArrowUp size={18} />
               </button>
+            </div>
+
+            <div className="mt-3">
+              <TurnstileWidget onToken={setTurnstileToken} resetKey={turnstileResetKey} />
             </div>
 
             {micError && (
