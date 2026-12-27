@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, Store, UserRound } from 'lucide-react'
 import { sellerFetch, setSellerToken } from '../lib/seller-api'
+import TurnstileWidget from '../components/TurnstileWidget'
 
 const inputClass = 'w-full rounded-xl border border-black/10 bg-white px-3.5 py-3 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-100'
 const emptyForm = { name: '', ownerName: '', email: '', phone: '', password: '' }
@@ -58,6 +59,8 @@ export default function SellerAuth({ mode }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const isSignup = mode === 'signup'
 
   // 6-digit email confirmation step
@@ -92,8 +95,9 @@ export default function SellerAuth({ mode }) {
     setBusy(true)
     setError('')
     try {
+      const turnstileField = turnstileToken ? { turnstileToken } : {}
       if (isSignup) {
-        const data = await sellerFetch('/signup', { method: 'POST', body: form })
+        const data = await sellerFetch('/signup', { method: 'POST', body: { ...form, ...turnstileField } })
         if (data.verificationRequired) {
           startVerification(data.email ?? form.email.trim(), Boolean(data.verificationEmailSent))
           return
@@ -102,7 +106,7 @@ export default function SellerAuth({ mode }) {
       } else {
         const data = await sellerFetch('/login', {
           method: 'POST',
-          body: { email: form.email, password: form.password },
+          body: { email: form.email, password: form.password, ...turnstileField },
         })
         setSellerToken(data.token)
         navigate('/seller', { replace: true })
@@ -114,6 +118,8 @@ export default function SellerAuth({ mode }) {
       }
       setError(err.message)
     } finally {
+      setTurnstileToken('')
+      setTurnstileResetKey((key) => key + 1)
       setBusy(false)
     }
   }
@@ -320,6 +326,8 @@ export default function SellerAuth({ mode }) {
                     </button>
                   </div>
                 </Field>
+
+                <TurnstileWidget onToken={setTurnstileToken} resetKey={turnstileResetKey} />
 
                 {error && <p className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">{error}</p>}
 
