@@ -10,11 +10,12 @@ import {
 import * as products from '../controllers/seller-product.controller.js'
 import { uploadImage } from '../controllers/upload.controller.js'
 import { requireSellerAuth } from '../middlewares/seller-auth.middleware.js'
+import { requireTurnstile } from '../middlewares/turnstile.middleware.js'
 
 const router = Router()
 
-router.post('/signup', signup)
-router.post('/login', login)
+router.post('/signup', requireTurnstile, signup)
+router.post('/login', requireTurnstile, login)
 router.post('/verify-code', verifyEmailCode)
 router.post('/verify-code/resend', resendVerificationCode)
 router.get('/me', requireSellerAuth, me)
