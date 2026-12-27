@@ -24,4 +24,6 @@ export const env = {
   // Google Gemini API key for the AI support chat.
   geminiApiKey: process.env.GEMINI_API_KEY ?? '',
   geminiModel: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
+  // Cloudflare Turnstile secret key for server-side bot checks.
+  turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY ?? '',
 }
