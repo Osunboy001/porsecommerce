@@ -4,6 +4,7 @@ import { Check } from 'lucide-react'
 import CartDrawer from './components/CartDrawer'
 import Header from './components/Header'
 import SiteFooter from './components/SiteFooter'
+import SupportBubble from './components/SupportBubble'
 import About from './pages/About'
 import Categories from './pages/Categories'
 import Contact from './pages/Contact'
@@ -249,6 +250,8 @@ export default function App() {
       )}
 
       {!isAccountArea && <SiteFooter />}
+
+      <SupportBubble />
 
       <CartDrawer
         open={cartOpen}
