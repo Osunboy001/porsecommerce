@@ -42,6 +42,28 @@
   }
 }
 
+@keyframes support-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-10px);
+  }
+  45% {
+    transform: translateY(-4px);
+  }
+}
+
+.support-bubble {
+  animation: support-bounce 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-bubble {
+    animation: none;
+  }
+}
+
 .admin-app,
 .admin-app .font-display,
 .admin-app .font-sans,
