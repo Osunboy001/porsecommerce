@@ -88,11 +88,12 @@ export async function getSupportStatus() {
   return fetchJson('/support/status')
 }
 
-export async function askSupport(messageOrAudio, history = []) {
+export async function askSupport(messageOrAudio, history = [], turnstileToken = '') {
   const body =
     typeof messageOrAudio === 'string'
       ? { message: messageOrAudio, history }
       : { ...messageOrAudio, history }
+  if (turnstileToken) body.turnstileToken = turnstileToken
   const response = await fetch(`${API_BASE}/support/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
