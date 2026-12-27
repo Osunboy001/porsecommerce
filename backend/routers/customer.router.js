@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { requireCustomerAuth } from '../middlewares/customer-auth.middleware.js'
+import { requireTurnstile } from '../middlewares/turnstile.middleware.js'
 import {
   addWishlist,
   forgotPassword,
@@ -24,8 +25,8 @@ import { uploadImage } from '../controllers/upload.controller.js'
 
 const router = Router()
 
-router.post('/register', register)
-router.post('/login', login)
+router.post('/register', requireTurnstile, register)
+router.post('/login', requireTurnstile, login)
 router.get('/verify-email', verifyEmail)
 router.post('/verify-email/resend', requireCustomerAuth, resendVerification)
 router.post('/verify-code', verifyEmailCode)
