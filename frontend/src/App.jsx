@@ -30,7 +30,8 @@ import CustomerReviews from './pages/CustomerReviews'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import VerifyEmail from './pages/VerifyEmail'
-import { formatPrice, getCategories, getProducts } from './lib/api'
+import { getCategories, getProducts } from './lib/api'
+import { useCurrency } from './lib/currency-context'
 import { readFilters, writeFilters } from './lib/filters'
 
 const CART_STORAGE_KEY = 'porsecommerce-cart'
@@ -54,6 +55,7 @@ function readStoredCart() {
 }
 
 export default function App() {
+  const { formatPrice } = useCurrency()
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
@@ -178,7 +180,7 @@ export default function App() {
         <>
           <div className="bg-ink px-5 py-2 text-center text-xs font-medium text-white sm:text-sm">
             <p>
-              Free shipping on orders over $100 · New arrivals every week ·{' '}
+              Free shipping on orders over {formatPrice(100)} · New arrivals every week ·{' '}
               <Link to="/shop" className="font-semibold text-ember-300 underline-offset-2 hover:underline">Shop now</Link>
             </p>
           </div>
