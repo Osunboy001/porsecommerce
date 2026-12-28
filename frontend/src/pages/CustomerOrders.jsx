@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { customerFetch } from '../lib/customer-api'
-import { formatPrice } from '../lib/api'
+import { useCurrency } from '../lib/currency-context'
 
 function StatusBadge({ status }) {
   const tones = { DELIVERED: 'bg-emerald-50 text-emerald-700', SHIPPED: 'bg-blue-50 text-blue-700', PROCESSING: 'bg-amber-50 text-amber-700', CONFIRMED: 'bg-purple-50 text-purple-700', PENDING: 'bg-slate-100 text-slate-700', CANCELLED: 'bg-rose-50 text-rose-700', RETURNED: 'bg-rose-50 text-rose-700' }
@@ -8,6 +8,7 @@ function StatusBadge({ status }) {
 }
 
 export default function CustomerOrders() {
+  const { formatPrice } = useCurrency()
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   useEffect(() => { customerFetch('/orders').then(setOrders).finally(() => setLoading(false)) }, [])
