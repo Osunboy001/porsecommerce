@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
-import { formatPrice } from '../lib/api'
+import { useCurrency } from '../lib/currency-context'
 
 const FREE_SHIPPING_THRESHOLD_CENTS = 10000
 const SHIPPING_CENTS = 699
 
 export default function CartDrawer({ open, items, onClose, onQuantityChange, onRemove, onCheckout }) {
+  const { formatPrice } = useCurrency()
   const closeButtonRef = useRef(null)
 
   useEffect(() => {
