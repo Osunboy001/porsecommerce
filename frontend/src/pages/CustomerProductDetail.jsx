@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, Heart, Star } from 'lucide-react'
-import { formatPrice, getProducts } from '../lib/api'
+import { getProducts } from '../lib/api'
 import { customerFetch } from '../lib/customer-api'
+import { useCurrency } from '../lib/currency-context'
 
 export default function CustomerProductDetail({ onAdd }) {
+  const { formatPrice } = useCurrency()
   const { slug } = useParams()
   const [product, setProduct] = useState(null)
   const [saved, setSaved] = useState(false)
