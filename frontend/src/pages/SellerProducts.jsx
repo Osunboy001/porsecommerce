@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react'
 import ImageDropzone from '../components/ImageDropzone'
-import { discountPercent, formatPrice, getCategories } from '../lib/api'
+import { discountPercent, getCategories } from '../lib/api'
+import { useCurrency } from '../lib/currency-context'
 import { getSellerToken, sellerFetch } from '../lib/seller-api'
 import { Badge, Button, Card, DataTable, Field, Modal, Toast, inputClass, statusTone } from '../admin/components/ui'
 
@@ -12,6 +13,7 @@ const emptyForm = {
 }
 
 export default function SellerProducts() {
+  const { formatPrice } = useCurrency()
   const navigate = useNavigate()
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
