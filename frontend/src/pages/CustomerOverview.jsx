@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bell, Heart, Package, ShoppingBag, Truck } from 'lucide-react'
 import { customerFetch } from '../lib/customer-api'
-import { formatPrice } from '../lib/api'
+import { useCurrency } from '../lib/currency-context'
 
 function Stat({ icon: Icon, label, value }) {
   return (
@@ -21,6 +21,7 @@ function StatusBadge({ status }) {
 }
 
 export default function CustomerOverview() {
+  const { formatPrice } = useCurrency()
   const [data, setData] = useState(null)
   useEffect(() => { customerFetch('/overview').then(setData) }, [])
   if (!data) return <div className="py-20 text-center text-sm text-muted">Loading overview…</div>
