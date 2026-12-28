@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { customerFetch } from '../lib/customer-api'
-import { formatPrice } from '../lib/api'
+import { useCurrency } from '../lib/currency-context'
 
 export default function CustomerWishlist() {
+  const { formatPrice } = useCurrency()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
 
