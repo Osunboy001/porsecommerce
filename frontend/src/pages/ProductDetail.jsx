@@ -14,11 +14,13 @@ import {
   Truck,
 } from 'lucide-react'
 import ProductGrid from '../components/ProductGrid'
-import { discountPercent, formatPrice } from '../lib/api'
+import { discountPercent } from '../lib/api'
+import { useCurrency } from '../lib/currency-context'
 
 const tabs = ['Details', 'Specifications', 'Reviews', 'Shipping & Returns']
 
 export default function ProductDetail({ products, onAdd }) {
+  const { formatPrice } = useCurrency()
   const { slug } = useParams()
   const product = products.find((item) => item.slug === slug)
 
@@ -153,7 +155,7 @@ export default function ProductDetail({ products, onAdd }) {
 
           <div className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {[
-              { icon: Truck, title: 'Free delivery', sub: 'On orders over $100' },
+              { icon: Truck, title: 'Free delivery', sub: `On orders over ${formatPrice(100)}` },
               { icon: RotateCcw, title: 'Easy returns', sub: '30 day window' },
               { icon: ShieldCheck, title: 'Secure checkout', sub: 'Encrypted payment' },
             ].map((perk) => (
@@ -308,7 +310,7 @@ export default function ProductDetail({ products, onAdd }) {
             <div>
               <h2 className="font-display text-2xl font-bold tracking-tight text-ink">Shipping & returns</h2>
               <div className="mt-5 space-y-4 text-sm leading-relaxed text-muted">
-                <p><strong className="text-ink">Delivery:</strong> Free standard delivery on orders over $100. Otherwise $6.99. Most orders arrive in 3–5 business days.</p>
+                <p><strong className="text-ink">Delivery:</strong> Free standard delivery on orders over {formatPrice(100)}. Otherwise {formatPrice(6.99)}. Most orders arrive in 3–5 business days.</p>
                 <p><strong className="text-ink">Returns:</strong> Changed your mind? Send it back within 30 days in its original condition for a full refund.</p>
                 <p><strong className="text-ink">Support:</strong> Email hello@porsecommerce.com and we&apos;ll get back to you within one business day.</p>
               </div>
