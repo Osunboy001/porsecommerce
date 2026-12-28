@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import App from './App'
 import AdminApp from './admin/AdminApp'
+import { CurrencyProvider } from './lib/currency-context'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -10,7 +11,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <BrowserRouter>
         <Routes>
           <Route path="/admin/*" element={<AdminApp />} />
-          <Route path="/*" element={<App />} />
+          <Route path="/*" element={<CurrencyProvider><App /></CurrencyProvider>} />
         </Routes>
       </BrowserRouter>
   </React.StrictMode>,
