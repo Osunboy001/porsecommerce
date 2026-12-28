@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChevronRight, Menu, Search, ShoppingBag, X } from 'lucide-react'
+import CurrencySelect from './CurrencySelect'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -75,6 +76,8 @@ export default function Header({ cartCount, query, onQueryChange, onBagClick, is
               className="h-10 w-44 rounded-full border border-black/[0.08] bg-white pl-10 pr-4 text-sm text-ink placeholder:text-muted/70 transition focus:w-56 focus:border-purple-300 focus:outline-none focus:ring-4 focus:ring-purple-100 xl:w-60 xl:focus:w-72"
             />
           </label>
+
+          <CurrencySelect />
 
           <button
             type="button"
