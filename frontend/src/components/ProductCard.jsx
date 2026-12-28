@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Plus, Star } from 'lucide-react'
-import { discountPercent, formatPrice } from '../lib/api'
+import { discountPercent } from '../lib/api'
+import { useCurrency } from '../lib/currency-context'
 
 const badgeStyles = {
   New: 'bg-purple-600 text-white',
@@ -9,6 +10,7 @@ const badgeStyles = {
 }
 
 export default function ProductCard({ product, onAdd, linkPrefix = "/product" }) {
+  const { formatPrice } = useCurrency()
   const off = discountPercent(product)
   const hasOldPrice = Number(product.compareAtPrice) > Number(product.price)
 
