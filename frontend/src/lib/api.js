@@ -1,3 +1,5 @@
+import { formatCurrency, getActiveCurrency } from './currency'
+
 const API_BASE = '/api'
 
 async function fetchJson(path) {
@@ -16,11 +18,7 @@ async function fetchJson(path) {
 }
 
 export function formatPrice(price) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-  }).format(price ?? 0)
+  return formatCurrency(price, getActiveCurrency())
 }
 
 export function slugify(value) {
