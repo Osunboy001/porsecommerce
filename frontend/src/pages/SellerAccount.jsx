@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CheckCircle2, Clock3, LogOut, Package, Store, XCircle } from 'lucide-react'
-import { formatPrice } from '../lib/api'
+import { useCurrency } from '../lib/currency-context'
 import { clearSellerToken, getSellerToken, sellerFetch } from '../lib/seller-api'
 
 const statusStyles = {
@@ -19,6 +19,7 @@ const statusMessages = {
 }
 
 export default function SellerAccount() {
+  const { formatPrice } = useCurrency()
   const navigate = useNavigate()
   const [seller, setSeller] = useState(null)
 
