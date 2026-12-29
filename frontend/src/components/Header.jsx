@@ -51,7 +51,7 @@ export default function Header({ cartCount, query, onQueryChange, onBagClick, is
           </span>
         </Link>
 
-        <nav className="ml-6 hidden items-center gap-7 text-sm font-medium lg:flex" aria-label="Main navigation">
+        <nav className="ml-4 hidden items-center gap-3 text-sm font-medium lg:flex xl:ml-6 xl:gap-7" aria-label="Main navigation">
           {links.slice(1).map((link) => (
             <NavLink
               key={link.to}
@@ -63,17 +63,17 @@ export default function Header({ cartCount, query, onQueryChange, onBagClick, is
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <Link to="/login" className="hidden text-sm font-medium text-muted transition hover:text-ink sm:block">Sign in</Link>
-          <label className="relative hidden sm:block">
-            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <Link to="/login" className="hidden text-sm font-medium text-muted transition hover:text-ink xl:block">Sign in</Link>
+          <label className="relative hidden shrink-0 sm:block">
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
               type="search"
               aria-label="Search products"
               value={query}
               onChange={(event) => onQueryChange(event.target.value)}
-              placeholder="Search products"
-              className="h-10 w-44 rounded-full border border-black/[0.08] bg-white pl-10 pr-4 text-sm text-ink placeholder:text-muted/70 transition focus:w-56 focus:border-purple-300 focus:outline-none focus:ring-4 focus:ring-purple-100 xl:w-60 xl:focus:w-72"
+              placeholder="Search"
+              className="h-10 w-28 rounded-full border border-black/[0.08] bg-white pl-9 pr-3 text-xs text-ink placeholder:text-muted/70 transition focus:border-purple-300 focus:outline-none focus:ring-4 focus:ring-purple-100 lg:w-32 xl:w-44"
             />
           </label>
 
