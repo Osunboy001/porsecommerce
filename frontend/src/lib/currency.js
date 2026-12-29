@@ -33,7 +33,7 @@ export function convertFromUsd(amount, code = activeCurrency) {
 }
 
 export function formatCurrency(amount, code = activeCurrency) {
-  const { locale, currency } = getCurrencyConfig(code)
+  const { locale, code:currency } = getCurrencyConfig(code)
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
