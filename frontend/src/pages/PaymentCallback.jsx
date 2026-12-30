@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, ChevronRight, Loader2, Package, XCircle } from 'lucide-react'
 import { formatCurrency } from '../lib/currency'
@@ -8,12 +8,15 @@ export default function PaymentCallback({ onPaid }) {
   const [searchParams] = useSearchParams()
   const txRef = searchParams.get('tx_ref') ?? ''
   const [state, setState] = useState({ status: 'loading', error: '', order: null })
-  const checkedRef = useRef('')
-
   useEffect(() => {
-    if (!txRef || checkedRef.current === txRef) return
-    checkedRef.current = txRef
+    if (!txRef) {
+      setState({ status: 'error', error: 'No payment reference was returned. Return to checkout to try again.', order: null })
+      return undefined
+    }
 
+    // Don't guard with a ref: React StrictMode runs effects twice in dev, and a
+    // ref guard would cancel the first request then skip the second, leaving
+    // this page stuck on "Confirming your payment…". The API verify is idempotent.
     let cancelled = false
     verifyPayment(txRef)
       .then((data) => {
