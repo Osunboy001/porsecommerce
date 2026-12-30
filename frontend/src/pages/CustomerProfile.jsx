@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { UserRound } from 'lucide-react'
 import { customerFetch } from '../lib/customer-api'
+import { useTheme } from '../lib/theme-context'
 
 export default function CustomerProfile() {
   const { customer, setCustomer } = useOutletContext() || {}
+  const { theme, setTheme } = useTheme()
   const [form, setForm] = useState({
     firstName: '', lastName: '', phone: '', address: '', city: '', state: '', country: '',
   })
@@ -65,6 +67,29 @@ export default function CustomerProfile() {
         </div>
       </form>
       <p className="mt-4 text-xs text-muted">Joined: {customer.createdAt ? new Date(customer.createdAt).toLocaleDateString() : '—'} · Status: {customer.status}</p>
+
+      <div className="mt-6 border-t border-black/[0.06] pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-bold text-ink">Appearance</h2>
+            <p className="text-xs text-muted">Choose Light or Dark mode on this device.</p>
+          </div>
+          <div className="flex items-center gap-1 rounded-full border border-black/[0.08] bg-canvas p-1">
+            {['light', 'dark'].map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setTheme(option)}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition ${
+                  theme === option ? 'bg-purple-600 text-white' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   )
 }
