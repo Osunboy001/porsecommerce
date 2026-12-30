@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import CartDrawer from './components/CartDrawer'
+import Checkout from './pages/Checkout'
 import Header from './components/Header'
 import SiteFooter from './components/SiteFooter'
 import SupportBubble from './components/SupportBubble'
@@ -10,6 +11,7 @@ import Categories from './pages/Categories'
 import Contact from './pages/Contact'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
+import PaymentCallback from './pages/PaymentCallback'
 import ProductDetail from './pages/ProductDetail'
 import SellerAccount from './pages/SellerAccount'
 import SellerAuth from './pages/SellerAuth'
@@ -32,6 +34,7 @@ import ResetPassword from './pages/ResetPassword'
 import VerifyEmail from './pages/VerifyEmail'
 import { getCategories, getProducts } from './lib/api'
 import { useCurrency } from './lib/currency-context'
+import { initializePayment } from './lib/payment-api'
 import { readFilters, writeFilters } from './lib/filters'
 
 const CART_STORAGE_KEY = 'porsecommerce-cart'
@@ -55,7 +58,7 @@ function readStoredCart() {
 }
 
 export default function App() {
-  const { formatPrice } = useCurrency()
+  const { currency, formatPrice } = useCurrency()
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
@@ -144,8 +147,19 @@ export default function App() {
   }
 
   function handleCheckout() {
-    showToast('Checkout is not connected yet — your bag is saved.')
+    setCartOpen(false)
+    navigate('/checkout')
   }
+
+  // Start a Flutterwave Standard payment in the selected display currency, then
+  // hand the browser off to Flutterwave's hosted payment page.
+  async function handlePaymentStart({ customer, items, currency: chargeCurrency }) {
+    const { link } = await initializePayment({ customer, items, currency: chargeCurrency ?? currency })
+    if (!link) throw new Error('Flutterwave did not return a payment link.')
+    window.location.assign(link)
+  }
+
+  const handlePaymentPaid = useCallback(() => setCartItems([]), [])
 
   function handleQueryChange(value) {
     const pathname = location.pathname === '/' || location.pathname === '/shop' ? location.pathname : '/shop'
@@ -223,6 +237,8 @@ export default function App() {
             }
           />
           <Route path="/categories" element={<Categories categories={categories} products={products} />} />
+          <Route path="/checkout" element={<Checkout items={cartItems} onPay={handlePaymentStart} />} />
+          <Route path="/payment/callback" element={<PaymentCallback onPaid={handlePaymentPaid} />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact onSubmit={showToast} />} />
           <Route path="/support" element={<Support />} />
