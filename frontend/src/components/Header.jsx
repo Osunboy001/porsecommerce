@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChevronRight, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import CurrencySelect from './CurrencySelect'
+import ThemeToggle from './ThemeToggle'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -78,6 +79,7 @@ export default function Header({ cartCount, query, onQueryChange, onBagClick, is
           </label>
 
           <CurrencySelect />
+          <ThemeToggle />
 
           <button
             type="button"
