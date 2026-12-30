@@ -153,8 +153,13 @@ export default function App() {
 
   // Start a Flutterwave Standard payment in the selected display currency, then
   // hand the browser off to Flutterwave's hosted payment page.
-  async function handlePaymentStart({ customer, items, currency: chargeCurrency }) {
-    const { link } = await initializePayment({ customer, items, currency: chargeCurrency ?? currency })
+  async function handlePaymentStart({ customer, items, currency: chargeCurrency, idempotencyKey }) {
+    const { link } = await initializePayment({
+      customer,
+      items,
+      currency: chargeCurrency ?? currency,
+      idempotencyKey,
+    })
     if (!link) throw new Error('Flutterwave did not return a payment link.')
     window.location.assign(link)
   }
