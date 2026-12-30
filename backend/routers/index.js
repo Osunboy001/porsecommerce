@@ -6,6 +6,7 @@ import sellerRouter from './seller.router.js'
 import adminRouter from './admin/index.js'
 import customerRouter from './customer.router.js'
 import supportRouter from './support.router.js'
+import paymentRouter from './payment.router.js'
 
 const router = Router()
 
@@ -16,5 +17,6 @@ router.use('/sellers', sellerRouter)
 router.use('/admin', adminRouter)
 router.use('/customers', customerRouter)
 router.use('/support', supportRouter)
+router.use('/payments', paymentRouter)
 
 export default router
