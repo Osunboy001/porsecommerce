@@ -1,9 +1,16 @@
 import { ObjectId } from 'mongodb'
 import { getDb } from '../db/client.js'
 
+let idempotencyIndexReady = false
+
 async function ordersCol() {
   const db = await getDb()
-  return db.collection('orders')
+  const col = db.collection('orders')
+  if (!idempotencyIndexReady) {
+    await col.createIndex({ idempotencyKey: 1 }, { unique: true, sparse: true })
+    idempotencyIndexReady = true
+  }
+  return col
 }
 
 function toIso(value) {
@@ -44,6 +51,12 @@ export async function createOrder(order) {
 
 export async function findOrderByTxRef(txRef) {
   const order = await (await ordersCol()).findOne({ txRef })
+  return order ? serializeOrder(order) : null
+}
+
+export async function findOrderByIdempotencyKey(key) {
+  if (!key) return null
+  const order = await (await ordersCol()).findOne({ idempotencyKey: key })
   return order ? serializeOrder(order) : null
 }
 
