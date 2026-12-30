@@ -10,13 +10,14 @@ async function request(path, options = {}) {
   return data
 }
 
-export function initializePayment({ customer, items, currency }) {
+export function initializePayment({ customer, items, currency, idempotencyKey }) {
   return request('/initialize', {
     method: 'POST',
     body: JSON.stringify({
       currency,
       customer,
       items: items.map(({ slug, quantity }) => ({ slug, quantity })),
+      ...(idempotencyKey ? { idempotencyKey } : {}),
     }),
   })
 }
