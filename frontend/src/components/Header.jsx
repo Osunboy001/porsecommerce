@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChevronRight, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import CurrencySelect from './CurrencySelect'
 import ThemeToggle from './ThemeToggle'
+import { getCustomerToken } from '../lib/customer-api'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -17,6 +18,7 @@ const links = [
 export default function Header({ cartCount, query, onQueryChange, onBagClick, isAccountArea = false }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const isLoggedIn = Boolean(getCustomerToken())
 
   useEffect(() => {
     setMenuOpen(false)
@@ -65,7 +67,12 @@ export default function Header({ cartCount, query, onQueryChange, onBagClick, is
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <Link to="/login" className="hidden text-sm font-medium text-muted transition hover:text-ink xl:block">Sign in</Link>
+          <Link
+            to={isLoggedIn ? '/account' : '/login'}
+            className="hidden whitespace-nowrap text-sm font-medium text-muted transition hover:text-ink sm:block"
+          >
+            {isLoggedIn ? 'My account' : 'Sign in'}
+          </Link>
           <label className="relative hidden shrink-0 sm:block">
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
@@ -137,8 +144,8 @@ export default function Header({ cartCount, query, onQueryChange, onBagClick, is
                 <ChevronRight size={16} />
               </NavLink>
             ))}
-            <NavLink to="/login" onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
-              Sign in
+            <NavLink to={isLoggedIn ? '/account' : '/login'} onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
+              {isLoggedIn ? 'My account' : 'Sign in'}
               <ChevronRight size={16} />
             </NavLink>
           </div>
