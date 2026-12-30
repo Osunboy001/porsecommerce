@@ -4,7 +4,7 @@ import { env } from '../config/env.js'
 import { httpError } from '../lib/http-error.js'
 import { parse } from '../lib/validate.js'
 import { initializePayment, isFlutterwaveConfigured, verifyTransactionByReference } from '../lib/flutterwave.js'
-import { createOrder, findOrderByTxRef, updateOrderPayment } from '../models/order.model.js'
+import { createOrder, findOrderByIdempotencyKey, findOrderByTxRef, updateOrderPayment } from '../models/order.model.js'
 import { findActiveProducts } from '../models/product.model.js'
 
 const FREE_SHIPPING_THRESHOLD_CENTS = 10000
@@ -31,7 +31,20 @@ const initializeSchema = z.object({
     )
     .min(1)
     .max(50),
+  // Client-generated per checkout attempt; retries with the same key return the
+  // same pending payment link instead of creating another order/charge.
+  idempotencyKey: z.string().min(8).max(100).optional(),
 })
+
+function paymentResponse(order) {
+  return {
+    link: order.paymentLink,
+    txRef: order.txRef,
+    orderId: order.id,
+    amount: order.chargedAmount,
+    currency: order.currency,
+  }
+}
 
 async function settleOrder(order, transaction) {
   const paid =
@@ -83,10 +96,34 @@ export async function startPayment(req, res, next) {
     const rate = data.currency === 'NGN' ? env.ngnPerUsd : 1
     const chargedAmount = Math.round(totalUsd * rate * 100) / 100
 
+    // Retry safety: a network timeout or repeated Pay click with the same key
+    // reuses the existing pending payment link — never starts a second charge.
+    if (data.idempotencyKey) {
+      const existing = await findOrderByIdempotencyKey(data.idempotencyKey)
+      if (existing) {
+        if (existing.paymentStatus === 'PAID') {
+          throw httpError(409, 'This order has already been paid. Check your orders for the receipt.')
+        }
+        const matches =
+          existing.paymentStatus === 'PENDING' &&
+          existing.paymentLink &&
+          existing.chargedAmount === chargedAmount &&
+          existing.currency === data.currency &&
+          existing.customer?.email === data.customer.email
+        if (!matches) {
+          throw httpError(409, 'Checkout details changed. Please start a new payment.')
+        }
+        res.json(paymentResponse(existing))
+        return
+      }
+    }
+
     const txRef = `porse-${Date.now()}-${randomBytes(4).toString('hex')}`
     const orderNumber = `POR-${Date.now().toString().slice(-6)}${randomBytes(2).toString('hex').toUpperCase()}`
 
-    const order = await createOrder({
+    let order
+    try {
+      order = await createOrder({
       orderNumber,
       txRef,
       currency: data.currency,
@@ -107,7 +144,19 @@ export async function startPayment(req, res, next) {
         country: data.customer.country,
         note: data.customer.note,
       },
+      ...(data.idempotencyKey ? { idempotencyKey: data.idempotencyKey } : {}),
     })
+    } catch (error) {
+      // Concurrent retries racing on the unique idempotencyKey: reuse the winner.
+      if (error?.code === 11000 && data.idempotencyKey) {
+        const existing = await findOrderByIdempotencyKey(data.idempotencyKey)
+        if (existing?.paymentLink && existing.paymentStatus === 'PENDING') {
+          res.json(paymentResponse(existing))
+          return
+        }
+      }
+      throw error
+    }
 
     const result = await initializePayment({
       tx_ref: txRef,
