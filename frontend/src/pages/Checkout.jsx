@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronRight, Lock, ShieldCheck, ShoppingBag } from 'lucide-react'
 import { useCurrency } from '../lib/currency-context'
@@ -29,11 +29,23 @@ function Field({ label, children }) {
   )
 }
 
+function makeIdempotencyKey() {
+  return typeof crypto !== 'undefined' && crypto.randomUUID
+    ? `porse-${crypto.randomUUID()}`
+    : `porse-${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
 export default function Checkout({ items = [], onPay }) {
   const { currency, formatPrice } = useCurrency()
   const [form, setForm] = useState(initialForm)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const submittingRef = useRef(false)
+  const cartSignature = items.map((item) => `${item.slug}:${item.quantity}`).join('|')
+  const attemptRef = useRef(null)
+  if (!attemptRef.current || attemptRef.current.signature !== cartSignature) {
+    attemptRef.current = { signature: cartSignature, key: makeIdempotencyKey() }
+  }
 
   const subtotalCents = items.reduce(
     (sum, item) => sum + Math.round(item.price * 100) * item.quantity,
@@ -57,13 +69,27 @@ export default function Checkout({ items = [], onPay }) {
       return
     }
 
+    // Synchronous guard: state updates can lag behind rapid repeated clicks.
+    if (submittingRef.current) return
+    submittingRef.current = true
     setBusy(true)
     try {
-      await onPay?.({ customer: form, items, totalUsd, currency })
+      await onPay?.({
+        customer: form,
+        items,
+        totalUsd,
+        currency,
+        idempotencyKey: attemptRef.current.key,
+      })
     } catch (err) {
+      if (err?.status === 409) {
+        // Details changed or already paid: start a fresh attempt on next click.
+        attemptRef.current = { signature: cartSignature, key: makeIdempotencyKey() }
+      }
       setError(err?.message ?? 'Could not start payment. Please try again.')
     } finally {
       setBusy(false)
+      submittingRef.current = false
     }
   }
 
