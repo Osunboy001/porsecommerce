@@ -1,12 +1,16 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        ink: '#0B0B0F',
-        muted: '#6B6B76',
-        canvas: '#FAFAFC',
+        // Semantic tokens driven by CSS variables: :root matches the original
+        // light palette exactly, while .dark flips every page globally.
+        ink: 'rgb(var(--color-ink) / <alpha-value>)',
+        muted: 'rgb(var(--color-muted) / <alpha-value>)',
+        canvas: 'rgb(var(--color-canvas) / <alpha-value>)',
+        white: 'rgb(var(--color-surface) / <alpha-value>)',
         purple: {
           50: '#F6F3FF',
           100: '#EDE7FF',
