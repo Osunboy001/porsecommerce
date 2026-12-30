@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, Grid3X3, Heart, LayoutDashboard, LogOut, Mail, Menu, Package, ShoppingBag, Star, Store, UserRound, X } from 'lucide-react'
+import CurrencySelect from './CurrencySelect'
 import ThemeToggle from './ThemeToggle'
 import { clearCustomerToken, customerFetch, getCustomerToken } from '../lib/customer-api'
 
@@ -67,6 +68,7 @@ export default function CustomerLayout({ cartCount = 0, onBagClick }) {
           </Link>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-sm text-muted sm:block">Hi, {customer?.firstName || customer?.name || 'Customer'}</span>
+            <CurrencySelect />
             <ThemeToggle />
             <button onClick={onBagClick} className="relative grid h-10 w-10 place-items-center rounded-full bg-ink text-white hover:bg-purple-600" aria-label="Bag">
               <ShoppingBag size={17} />
