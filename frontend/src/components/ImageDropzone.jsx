@@ -21,19 +21,29 @@ export default function ImageDropzone({ label = 'Product images', value = [], on
     }
     setError('')
     setUploading(true)
+    const queued = selected.slice(0, room)
+    const added = []
     try {
-      const body = new FormData()
-      selected.slice(0, room).forEach((file) => body.append('images', file))
-      const response = await fetch(uploadUrl, {
-        method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        body,
-      })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(data?.error ?? `Upload failed (${response.status})`)
-      onChange([...images, ...(data.urls ?? [])])
-      if (selected.length > room) setError(`Only the first ${room} image${room === 1 ? '' : 's'} were added (max ${max})`)
+      // The upload API accepts up to 10 files per request; send larger selections in batches.
+      for (let offset = 0; offset < queued.length; offset += 10) {
+        const body = new FormData()
+        queued.slice(offset, offset + 10).forEach((file) => body.append('images', file))
+        const response = await fetch(uploadUrl, {
+          method: 'POST',
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          body,
+        })
+        const data = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(data?.error ?? `Upload failed (${response.status})`)
+        added.push(...(data.urls ?? []))
+      }
+      if (added.length) onChange([...images, ...added])
+      if (selected.length > room) {
+        setError(`Only the first ${room} image${room === 1 ? '' : 's'} were added (max ${max})`)
+      }
     } catch (err) {
+      // Keep any batches that succeeded before the failure.
+      if (added.length) onChange([...images, ...added])
       setError(err.message)
     } finally {
       setUploading(false)

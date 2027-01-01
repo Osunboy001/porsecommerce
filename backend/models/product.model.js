@@ -78,6 +78,7 @@ function serializeProduct(product, externalReviews = []) {
     images: [...(product.images ?? [])]
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
       .map((image) => image.url),
+    descriptionImages: product.descriptionImages ?? [],
     rating,
     reviewCount: deduped.length,
     reviews: deduped,
@@ -168,7 +169,11 @@ function serializeAdminProduct(product) {
     category: product.categoryDoc ? { name: product.categoryDoc.name, slug: product.categoryDoc.slug } : { name: '', slug: '' },
     sellerId: product.sellerId?.toHexString?.() ?? product.sellerId ?? null,
     seller: product.sellerDoc ? { name: product.sellerDoc.name, id: product.sellerDoc._id.toHexString() } : null,
+    brand: product.brand ?? null,
     images: (product.images ?? []).map((image) => image.url),
+    descriptionImages: product.descriptionImages ?? [],
+    details: product.details ?? [],
+    specs: product.specs ?? [],
     reviewCount: (product.reviews ?? []).length,
     position: product.position ?? 0,
     createdAt: toIso(product.createdAt),
@@ -238,6 +243,33 @@ function normalizeImages(input) {
   return []
 }
 
+function normalizeStringList(input, max = 25) {
+  if (!Array.isArray(input)) return []
+  return input
+    .filter((item) => typeof item === 'string' && item.trim())
+    .slice(0, max)
+    .map((item) => item.trim().slice(0, 300))
+}
+
+function normalizeSpecs(input) {
+  if (!Array.isArray(input)) return []
+  return input
+    .filter((spec) => spec && typeof spec.label === 'string' && spec.label.trim() && typeof spec.value === 'string' && spec.value.trim())
+    .slice(0, 30)
+    .map((spec) => ({
+      label: spec.label.trim().slice(0, 80),
+      value: spec.value.trim().slice(0, 200),
+    }))
+}
+
+function normalizeDescriptionImages(input) {
+  if (!Array.isArray(input)) return []
+  return input
+    .filter((url) => typeof url === 'string' && url)
+    .slice(0, 30)
+    .map((url) => url.slice(0, 500))
+}
+
 function toCompareAtCents(compareAtPrice, price) {
   if (compareAtPrice === undefined || compareAtPrice === null) return null
   const compare = Number(compareAtPrice)
@@ -265,9 +297,11 @@ function buildProductDoc(input, categoryId = null) {
     categoryId: categoryId ?? null,
     sellerId: ObjectId.isValid(input.sellerId) ? new ObjectId(input.sellerId) : null,
     images: normalizeImages(input),
+    descriptionImages: normalizeDescriptionImages(input.descriptionImages),
     reviews: [],
-    details: [],
-    specs: [],
+    brand: input.brand ?? null,
+    details: normalizeStringList(input.details),
+    specs: normalizeSpecs(input.specs),
     position: Date.now(),
     createdAt: now,
     updatedAt: now,
@@ -300,8 +334,13 @@ export async function updateProduct(id, input) {
   if (!ObjectId.isValid(id)) return null
   const db = await getDb()
   const changes = {}
-  for (const key of ['slug', 'sku', 'name', 'shortDescription', 'description', 'badge']) {
+  for (const key of ['slug', 'sku', 'name', 'shortDescription', 'description', 'badge', 'brand']) {
     if (input[key] !== undefined) changes[key] = input[key]
+  }
+  if (input.details !== undefined) changes.details = normalizeStringList(input.details)
+  if (input.specs !== undefined) changes.specs = normalizeSpecs(input.specs)
+  if (input.descriptionImages !== undefined) {
+    changes.descriptionImages = normalizeDescriptionImages(input.descriptionImages)
   }
   if (input.price !== undefined) changes.priceCents = Math.round(Number(input.price) * 100)
   if (input.compareAtPrice !== undefined) {

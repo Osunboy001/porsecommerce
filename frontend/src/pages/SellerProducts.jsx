@@ -8,7 +8,9 @@ import { getSellerToken, sellerFetch } from '../lib/seller-api'
 import { Badge, Button, Card, DataTable, Field, Modal, Toast, inputClass, statusTone } from '../admin/components/ui'
 
 const emptyForm = {
-  name: '', sku: '', shortDescription: '', description: '', price: '', compareAtPrice: '', stock: '10',
+  name: '', sku: '', brand: '', shortDescription: '', description: '',
+  descriptionImages: [], details: [], specs: [],
+  price: '', compareAtPrice: '', stock: '10',
   categoryId: '', images: [], badge: '', featured: false,
 }
 
@@ -45,7 +47,7 @@ export default function SellerProducts() {
 
   function openCreate() {
     setEditingId(null)
-    setForm({ ...emptyForm, images: [] })
+    setForm({ ...emptyForm, images: [], descriptionImages: [], details: [], specs: [] })
   }
 
   function openEdit(product) {
@@ -53,8 +55,12 @@ export default function SellerProducts() {
     setForm({
       name: product.name,
       sku: product.sku,
-      shortDescription: product.shortDescription,
-      description: product.description,
+      brand: product.brand ?? '',
+      shortDescription: product.shortDescription ?? '',
+      description: product.description ?? '',
+      descriptionImages: product.descriptionImages ?? [],
+      details: product.details ?? [],
+      specs: product.specs ?? [],
       price: String(product.price),
       compareAtPrice: product.compareAtPrice ? String(product.compareAtPrice) : '',
       stock: String(product.stock),
@@ -63,6 +69,25 @@ export default function SellerProducts() {
       badge: product.badge ?? '',
       featured: product.featured,
     })
+  }
+
+  function setField(field, value) {
+    setForm((current) => ({ ...current, [field]: value }))
+  }
+
+  function setDetail(index, value) {
+    setForm((current) => ({
+      ...current,
+      details: current.details.map((item, position) => (position === index ? value : item)),
+    }))
+  }
+
+  function setSpec(index, field, value) {
+    setForm((current) => ({
+      ...current,
+      specs: current.specs.map((item, position) =>
+        position === index ? { ...item, [field]: value } : item),
+    }))
   }
 
   async function save(event) {
@@ -175,18 +200,117 @@ export default function SellerProducts() {
                   {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
               </Field>
-              <Field label="Badge"><input value={form.badge} onChange={(event) => setForm({ ...form, badge: event.target.value })} placeholder="New, Limited…" className={inputClass} /></Field>
+              <Field label="Brand"><input value={form.brand} onChange={(event) => setField('brand', event.target.value)} placeholder="Optional" className={inputClass} /></Field>
+              <Field label="Badge"><input value={form.badge} onChange={(event) => setField('badge', event.target.value)} placeholder="New, Limited…" className={inputClass} /></Field>
               <div className="sm:col-span-2">
                 <ImageDropzone
+                  label="Listing images"
                   value={form.images}
-                  onChange={(urls) => setForm((current) => ({ ...current, images: urls }))}
+                  onChange={(urls) => setField('images', urls)}
                   uploadUrl="/api/sellers/uploads"
                   token={getSellerToken()}
                   hint="The first image is the main listing photo. Uploaded images are reviewed with the product."
                 />
               </div>
-              <Field label="Short description" className="sm:col-span-2"><input value={form.shortDescription} onChange={(event) => setForm({ ...form, shortDescription: event.target.value })} className={inputClass} /></Field>
-              <Field label="Description" className="sm:col-span-2"><textarea rows="3" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className={inputClass} /></Field>
+              <Field label="Short description" className="sm:col-span-2" hint="Shown on product cards and at the top of the product page">
+                <input value={form.shortDescription} onChange={(event) => setField('shortDescription', event.target.value)} className={inputClass} />
+              </Field>
+              <Field label="Description" className="sm:col-span-2" hint="The full product story buyers read when they click this product">
+                <textarea rows="5" value={form.description} onChange={(event) => setField('description', event.target.value)} className={inputClass} />
+              </Field>
+              <div className="sm:col-span-2">
+                <ImageDropzone
+                  label="Description images"
+                  value={form.descriptionImages}
+                  onChange={(urls) => setField('descriptionImages', urls)}
+                  uploadUrl="/api/sellers/uploads"
+                  token={getSellerToken()}
+                  max={30}
+                  hint="Shown under the description on the product page. Add as many detail photos as you need (up to 30)."
+                />
+              </div>
+              <div className="sm:col-span-2 rounded-xl border border-black/[0.08] bg-canvas p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold text-ink">Key highlights</p>
+                    <p className="text-[11px] text-muted">Bullet points shown with the description (up to 25)</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={form.details.length >= 25}
+                    onClick={() => setField('details', [...form.details, ''])}
+                  >
+                    <Plus size={14} /> Add highlight
+                  </Button>
+                </div>
+                {form.details.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {form.details.map((detail, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <input
+                          value={detail}
+                          onChange={(event) => setDetail(index, event.target.value)}
+                          placeholder={`Highlight ${index + 1}`}
+                          className={inputClass}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setField('details', form.details.filter((_, position) => position !== index))}
+                          className="rounded-lg bg-rose-50 p-2.5 text-rose-600 hover:bg-rose-100"
+                          aria-label={`Remove highlight ${index + 1}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="sm:col-span-2 rounded-xl border border-black/[0.08] bg-canvas p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold text-ink">Specifications</p>
+                    <p className="text-[11px] text-muted">Label and value pairs shown in the specifications table (up to 30)</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={form.specs.length >= 30}
+                    onClick={() => setField('specs', [...form.specs, { label: '', value: '' }])}
+                  >
+                    <Plus size={14} /> Add spec
+                  </Button>
+                </div>
+                {form.specs.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {form.specs.map((spec, index) => (
+                      <div key={index} className="flex flex-wrap items-center gap-2">
+                        <input
+                          value={spec.label}
+                          onChange={(event) => setSpec(index, 'label', event.target.value)}
+                          placeholder="Label (e.g. Screen size)"
+                          className={`${inputClass} sm:w-1/3`}
+                        />
+                        <input
+                          value={spec.value}
+                          onChange={(event) => setSpec(index, 'value', event.target.value)}
+                          placeholder="Value (e.g. 6.2 inches)"
+                          className={`${inputClass} flex-1`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setField('specs', form.specs.filter((_, position) => position !== index))}
+                          className="rounded-lg bg-rose-50 p-2.5 text-rose-600 hover:bg-rose-100"
+                          aria-label={`Remove specification ${index + 1}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
             <label className="flex items-center gap-2 text-sm text-ink">
               <input type="checkbox" checked={form.featured} onChange={(event) => setForm({ ...form, featured: event.target.checked })} className="h-4 w-4 accent-purple-600" />

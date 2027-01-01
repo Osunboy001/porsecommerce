@@ -15,13 +15,26 @@ const createSchema = z.object({
   slug: z.string().min(2).max(160).optional(),
   sku: z.string().max(60).optional(),
   shortDescription: z.string().max(300).optional(),
-  description: z.string().optional(),
+  description: z.string().max(10000).optional(),
+  brand: z.string().trim().max(100).optional(),
   price: z.coerce.number().positive(),
   compareAtPrice: nullablePrice,
   stock: z.coerce.number().int().min(0).default(0),
   categoryId: z.string().optional(),
   image: z.string().optional(),
   images: z.array(z.string().min(1).max(500)).max(10).optional(),
+  // Detailed product story shown under the description when a buyer opens the product.
+  descriptionImages: z.array(z.string().min(1).max(500)).max(30).optional(),
+  details: z.array(z.string().trim().min(1).max(300)).max(25).optional(),
+  specs: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(80),
+        value: z.string().trim().min(1).max(200),
+      }),
+    )
+    .max(30)
+    .optional(),
   badge: z.string().max(40).optional(),
   featured: z.boolean().optional(),
 })
